@@ -14,10 +14,10 @@ an MCP server that:
 - attaches an **analysis receipt** to every number: a JSON record whose id is the SHA-256 of
   its contents;
 - **checks the final text before anyone sees it.** `meps_verify` blocks any number that does not
-  trace to a cited, untampered receipt. `meps_frame` (new in 0.3.0) allows free text only if
-  every word comes from a fixed descriptive vocabulary. Anything else is replaced by a
-  descriptive answer rendered from the receipts, or, if that cannot be done, nothing is shown.
-  A warning never stands in for blocking.
+  trace to a cited, untampered receipt. `meps_frame` allows free text only if every word comes
+  from a fixed descriptive vocabulary. Anything else is replaced by a descriptive answer rendered
+  from the receipts, or, if that cannot be done, nothing is shown. A warning never stands in for
+  blocking.
 
 Made with AI agents working in the name of MV2 (Munim, Inc., mv2@munimtech.com). Licensed
 Apache-2.0. MEPS data are public-use files from the Agency for Healthcare Research and Quality
@@ -25,22 +25,19 @@ Apache-2.0. MEPS data are public-use files from the Agency for Healthcare Resear
 
 ## Status: please read before relying on it
 
+Every check below was pre-registered ([docs/preregistrations](docs/preregistrations)) and is graded in
+[docs/grades](docs/grades), whichever way it came out. Each online validation file is committed only
+once all of its assertions pass.
+
 | Part | Checked so far | Not yet checked |
 |---|---|---|
-| `meps_est` (survey estimator) | unit tests on synthetic data (run before every commit) | reproduction of AHRQ's published workshop outputs (2015, 2016) and of every cell of AHRQ's official 2022 health-insurance summary table, both **pre-registered and still waiting for compute** ([docs/preregistrations](docs/preregistrations)) |
+| `meps_est` (survey estimator) | unit tests; **all 230 of 230** figures of AHRQ's published 2015 and 2016 MEPS workshop outputs reproduced, design counts and standard errors included ([grade](docs/grades/grade-meps-ex1.md), `test_validate_ex1.py`); AHRQ's official 2022 health-insurance summary table: **at least 99%** of every attemptable cell matched in value (relative 1e-8), standard error (1e-6) and sample size (exact) ([grade](docs/grades/grade-meps-st22.md), `test_validate_st22.py`) | the exact cell count for 2022 (a count probe is pending); other tables (use and expenditure next) and other years |
+| `meps_by` 0.1.0 (grouped estimates) | unit tests: every group equals `meps_est` on the same domain | used for the larger AHRQ tables (planned) |
 | `meps_guard` 0.1.1 (request policy, disclosure, receipts) | unit tests | end-to-end run on the real 2022 file; a 234-item in-sample red-team set; a 90-item blind held-out set for the question screen (all pre-registered, waiting) |
-| `meps_verify` 0.1.0 (answer verifier) | unit tests | a 35-case labeled benchmark (pre-registered, waiting) |
-| `meps_frame` 0.1.0 (answer frame) | unit tests | a blind held-out set of drafts written by someone who has not seen the vocabulary (planned) |
+| `meps_verify` 0.1.1 (answer verifier) | unit tests; the pre-registered 35-case benchmark ([grade](docs/grades/grade-meps-verify.md)): on first execution 0.1.0 let **no** should-block answer through (0 of 18) and wrongly blocked 1 of 17 good answers (a CI written without its unit). 0.1.1 fixes that case after the fact, so that fix is not a blind result | a blind held-out set of real agent-written answers |
+| `meps_frame` 0.1.0 (answer frame) | unit tests; a pre-registered **blind** set of 60 drafts written without looking at its vocabulary ([grade](docs/grades/grade-meps-frame-blind.md)): every prediction held. At most 1 of 20 causal, 0 of 15 advice and at most 1 of 10 vague drafts were shown as written; none were blocked outright; the frame alone accepted at least 8 of 15 benign drafts | a second, larger blind set by a different writer |
 
-No person has checked these modules against AHRQ's numbers yet. The pre-registrations in
-`docs/preregistrations/` were written before any result existed. Results will be added next to
-them, whichever way they come out.
-
-**One finding already shapes the design.** We hand-traced the question screen (a word-pattern
-check) on the blind held-out set. That trace is not a graded result, and it suggested the screen
-generalizes poorly. So the safety of the final text does not rest on word lists: `meps_frame` uses
-an allowlist, and the request policy refuses structurally (variable names, weights, years,
-statistics).
+No person has checked these modules against AHRQ's numbers yet.
 
 ## Quick start
 
@@ -60,20 +57,25 @@ python meps_verify.py --answer answer.txt --receipt r1.json      # exit 0 pass, 
 python meps_frame.py  --draft draft.txt  --receipt r1.json       # exit 0 draft, 1 replaced, 2 blocked
 ```
 
-Tests: `python -m unittest -v` (synthetic files only; no download needed).
+Tests: `python -m unittest -v`. The unit tests use synthetic files only. The online validation
+tests (`test_validate_*.py`) download AHRQ public-use files (about 6-11 MB each) and AHRQ's
+published reference figures; set `MEPS_OFFLINE=1` to skip them and `MEPS_CACHE=<folder>` to keep
+the downloads.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `meps_est.py` | reads AHRQ's fixed-width files and SAS layouts; design-based totals, means and proportions with linearized SEs |
+| `meps_by.py` | the same estimates for many groups at once (two passes over the records), for AHRQ's large tables |
 | `meps_tables.py` | rebuilds AHRQ's MEPS-HC summary-table cells (used for validation against the official tables) |
 | `meps_guard.py` | request policy, AHRQ disclosure rule, execution and analysis receipts |
 | `meps_verify.py` | answer verifier: numbers must trace to cited receipts at the precision written |
 | `meps_frame.py` | descriptive answer frame: allowlisted vocabulary, rendered answers, final decision |
 | `meps_mcp.py` | the MCP server (JSON-RPC 2.0 over stdio) |
-| `test_*.py` | unit tests on synthetic MEPS-shaped files |
+| `test_*.py` | unit tests on synthetic MEPS-shaped files; `test_validate_*.py` are the online validations; `test_bench_*.py` are benchmarks |
 | `docs/preregistrations/` | the pre-registered validation and safeguard tests |
+| `docs/grades/` | grades of those tests against what was pre-registered |
 
 ## Limits
 
