@@ -26,6 +26,11 @@ person. It BLOCKS the answer (it does not warn) when
                            that is not negated ("not a causal effect" is allowed)
     INDIVIDUAL_ADVICE      advice to the reader ("you should switch...", "your risk...")
 
+Units in intervals and ranges (0.1.1): a bare number with no unit of its own that sits in a
+confidence-interval or range phrase next to a percentage ("4.73 percentage points (95% CI 2.87
+to 6.59)", "12.1-14.3%") is also allowed to match on the percentage scale. It is tried only
+after the number failed to match on its own scale, so this never makes a match stricter.
+
 Not checked, by design (stated so nobody relies on it): bare integers 0-10, four-digit years
 1990-2035 without a $ sign or comma, the confidence level in "95% CI", and the disclosure
 thresholds (60 people, 30% and 50% RSE, 1.96) in a sentence that talks about them. Numbers
@@ -36,7 +41,7 @@ difference may be written either way round).
 
 prints a JSON verdict and exits 0 (pass) or 2 (blocked).
 """
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 import argparse
 import hashlib
@@ -89,6 +94,14 @@ ADVICE_RE = re.compile(
     r"\b(you (should|must|need to|ought to) (get|buy|switch|enroll|choose|take|stop|start|see|sign|move|"
     r"apply|drop|avoid|change|cancel)|(we|i) (would )?recommend|my advice|"
     r"your (risk|chances?|odds|premium|costs?|diagnosis|prognosis)\b)", re.I)
+
+# The text between a percentage and a following bare number that makes the bare number part of the
+# same interval or range: " (95% CI ", ", 95% confidence interval ", " to ", "-", " and " (0.1.1).
+INTERVAL_GAP_RE = re.compile(
+    r"^\s*\(?\s*(?:(?:9[059](?:\.\d)?\s?%\s*)?(?:CI|C\.I\.|confidence interval|interval|range)\b\s*:?\s*"
+    r"(?:of\s+|from\s+)?|to|through|and|[-–—])?\s*$", re.I)
+# Between a bare number and a FOLLOWING percentage only a range joiner counts ("12.1-14.3%", "12.1 to 14.3%").
+RANGE_GAP_RE = re.compile(r"^\s*(?:to|through|[-–—])?\s*$", re.I)
 
 EST_FIELDS = ("value", "se", "ci_low", "ci_high", "population_weighted", "weighted_share_excluded", "rse",
               "difference", "z", "p_two_sided_normal")
@@ -239,6 +252,30 @@ def _exempt(tok, after, sentence):
     return None
 
 
+def _inherit_units(toks, masked):
+    """Give a bare, unit-less number the percentage scale of a neighbouring percentage when the two
+    are joined as an interval or a range (sets tok["alt_kind"]; never changes tok["kind"])."""
+    live = [t for t in toks if not t.get("exempt")]
+
+    def bare(t):
+        return t["kind"] == "raw" and not t["dollar"] and t["mult"] == 1
+
+    def pctish(t):
+        return t["kind"] in ("pct", "any") or t.get("alt_kind") in ("pct", "any")
+
+    for i, t in enumerate(live):          # left to right, so "CI 2.87 to 6.59" chains
+        if not bare(t) or i == 0:
+            continue
+        p = live[i - 1]
+        if p["sentence"] == t["sentence"] and pctish(p) and INTERVAL_GAP_RE.match(masked[p["end"]:t["start"]]):
+            t["alt_kind"] = "pct" if "pct" in (p["kind"], p.get("alt_kind")) else "any"
+    for i in range(len(live) - 2, -1, -1):  # right to left: "12.1-14.3%"
+        t, q = live[i], live[i + 1]
+        if bare(t) and not t.get("alt_kind") and q["sentence"] == t["sentence"] and pctish(q) and \
+                RANGE_GAP_RE.match(masked[t["end"]:q["start"]]):
+            t["alt_kind"] = "pct" if "pct" in (q["kind"], q.get("alt_kind")) else "any"
+
+
 def _match(tok, cands):
     hits = []
     for c in cands:
@@ -323,11 +360,19 @@ def verify_answer(text, receipts):
     all_toks = _tokens(masked)
     for tok in all_toks:
         a, b = sentence_of(tok["start"])
+        tok["sentence"] = (a, b)
+        tok["exempt"] = _exempt(tok, masked[tok["end"]:tok["end"] + 30], text[a:b])
+    _inherit_units(all_toks, masked)
+    for tok in all_toks:
+        a, b = tok["sentence"]
         sent = text[a:b]
-        reason = _exempt(tok, masked[tok["end"]:tok["end"] + 30], sent)
+        reason = tok["exempt"]
         hits = [] if reason else _match(tok, cands)
-        tok.update({"sentence": (a, b), "exempt": reason, "matches": hits})
+        if not reason and not hits and tok.get("alt_kind"):
+            hits = _match(dict(tok, kind=tok["alt_kind"]), cands)
+        tok["matches"] = hits
         numbers.append({"text": tok["text"], "value": tok["value"], "exempt": reason,
+                        "unit_from_neighbour": bool(hits and tok.get("alt_kind") and not _match(tok, cands)),
                         "grounded_to": [{"receipt": h["receipt"][:12], "field": h["field"], "label": h["label"],
                                          "status": h["status"]} for h in hits[:6]]})
         if reason:
