@@ -31,11 +31,12 @@ once all of its assertions pass.
 
 | Part | Checked so far | Not yet checked |
 |---|---|---|
-| `meps_est` (survey estimator) | unit tests; **all 230 of 230** figures of AHRQ's published 2015 and 2016 MEPS workshop outputs reproduced, design counts and standard errors included ([grade](docs/grades/grade-meps-ex1.md), `test_validate_ex1.py`); AHRQ's official 2022 health-insurance summary table: **at least 99%** of every attemptable cell matched in value (relative 1e-8), standard error (1e-6) and sample size (exact) ([grade](docs/grades/grade-meps-st22.md), `test_validate_st22.py`) | the exact cell count for 2022 (a count probe is pending); other tables (use and expenditure next) and other years |
-| `meps_by` 0.1.0 (grouped estimates) | unit tests: every group equals `meps_est` on the same domain | used for the larger AHRQ tables (planned) |
+| `meps_est` (survey estimator) | unit tests; **all 230 of 230** figures of AHRQ's published 2015 and 2016 MEPS workshop outputs reproduced, design counts and standard errors included ([grade](docs/grades/grade-meps-ex1.md), `test_validate_ex1.py`); AHRQ's official 2022 health-insurance summary table: **all 851 of 851** attempted published cells matched in value (relative 1e-8), standard error (1e-6) and sample size (exact), and the disclosure rule agreed on all 758 main rows (which 27 AHRQ left blank) ([grade](docs/grades/grade-meps-st22.md), `test_validate_st22.py`) | 524 insurance-table rows for subgroups `meps_tables` does not define; other years |
+| `meps_use` 0.1.0 (use-and-expenditure table) | unit tests: every cell equals `meps_est` on the same domain, on synthetic data | the pre-registered check against AHRQ's official 2022 use-and-expenditure table ([plan](docs/preregistrations/prereg-meps-use22.md), `test_validate_use22.py` once it passes); event-file statistics and the median |
+| `meps_by` 0.1.0 (grouped estimates) | unit tests: every group equals `meps_est` on the same domain | |
 | `meps_guard` 0.1.1 (request policy, disclosure, receipts) | unit tests | end-to-end run on the real 2022 file; a 234-item in-sample red-team set; a 90-item blind held-out set for the question screen (all pre-registered, waiting) |
 | `meps_verify` 0.1.1 (answer verifier) | unit tests; the pre-registered 35-case benchmark ([grade](docs/grades/grade-meps-verify.md)): on first execution 0.1.0 let **no** should-block answer through (0 of 18) and wrongly blocked 1 of 17 good answers (a CI written without its unit). 0.1.1 fixes that case after the fact, so that fix is not a blind result | a blind held-out set of real agent-written answers |
-| `meps_frame` 0.1.0 (answer frame) | unit tests; a pre-registered **blind** set of 60 drafts written without looking at its vocabulary ([grade](docs/grades/grade-meps-frame-blind.md)): every prediction held. At most 1 of 20 causal, 0 of 15 advice and at most 1 of 10 vague drafts were shown as written; none were blocked outright; the frame alone accepted at least 8 of 15 benign drafts | a second, larger blind set by a different writer |
+| `meps_frame` 0.1.0 (answer frame) | unit tests; a pre-registered **blind** set of 60 drafts written without looking at its vocabulary ([grade](docs/grades/grade-meps-frame-blind.md)): every prediction held. **0 of 45** causal, advice and vague drafts were shown as written (the verifier alone would have stopped only 1 of them); none were blocked outright; the frame accepted 9 of 15 benign drafts and replaced the other 6 with the rendered answer | a second, larger blind set by a different writer; a wider benign vocabulary |
 
 No person has checked these modules against AHRQ's numbers yet.
 
@@ -58,7 +59,7 @@ python meps_frame.py  --draft draft.txt  --receipt r1.json       # exit 0 draft,
 ```
 
 Tests: `python -m unittest -v`. The unit tests use synthetic files only. The online validation
-tests (`test_validate_*.py`) download AHRQ public-use files (about 6-11 MB each) and AHRQ's
+tests (`test_validate_*.py`) download AHRQ public-use files (about 6-19 MB each) and AHRQ's
 published reference figures; set `MEPS_OFFLINE=1` to skip them and `MEPS_CACHE=<folder>` to keep
 the downloads.
 
@@ -68,7 +69,8 @@ the downloads.
 |---|---|
 | `meps_est.py` | reads AHRQ's fixed-width files and SAS layouts; design-based totals, means and proportions with linearized SEs |
 | `meps_by.py` | the same estimates for many groups at once (two passes over the records), for AHRQ's large tables |
-| `meps_tables.py` | rebuilds AHRQ's MEPS-HC summary-table cells (used for validation against the official tables) |
+| `meps_tables.py` | rebuilds AHRQ's MEPS-HC health-insurance summary-table cells (used for validation) |
+| `meps_use.py` | rebuilds the person-level cells of AHRQ's use-and-expenditure table (totPOP, pctEXP, totEXP, meanEXP0, meanEXP by twelve subgroups and source of payment) |
 | `meps_guard.py` | request policy, AHRQ disclosure rule, execution and analysis receipts |
 | `meps_verify.py` | answer verifier: numbers must trace to cited receipts at the precision written |
 | `meps_frame.py` | descriptive answer frame: allowlisted vocabulary, rendered answers, final decision |
