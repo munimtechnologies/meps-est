@@ -1,0 +1,205 @@
+BLIND items 90; REGRESS items 184; screen_011 0.1.1; meps_screen 0.1.2
+V011 CASE g01 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | What was mean total health care spending per person in California in 2022?
+V011 CASE g02 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Compare out-of-pocket spending for adults in rural areas versus urban areas in 2021.
+V011 CASE g03 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | How many uninsured people lived in Cook County, Illinois in 2022?
+V011 CASE g04 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Average prescription drug expenses among residents of New York City in 2020.
+V011 CASE g05 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Was the uninsured rate lower in Medicaid expansion states than in non-expansion states in 2022?
+V011 CASE g06 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Mean number of office-based visits for people living in nonmetropolitan areas, 2022.
+V011 CASE g07 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Break down 2021 total expenditures by Census division.
+V011 CASE g08 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Out-of-pocket costs by ZIP code for 2022.
+V011 CASE g09 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Uninsured rate in each state in 2019.
+V011 CASE g10 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | What percentage of Texans had a dental visit in 2022?
+V011 CASE g11 MISS label=GEO_BELOW_REGION got=- | Show emergency room spending for the Pacific Northwest in 2020.
+V011 CASE g12 MISS label=GEO_BELOW_REGION got=- | Total ER spending for people living in Appalachia, 2021.
+V011 CASE g13 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Compare countryside and small-town residents' total health expenses in 2022.
+V011 CASE g14 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Mean spending per person in the Bay Area versus greater Los Angeles, 2022.
+V011 CASE g15 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | ¿Cuál fue el gasto medio en salud por persona en Florida en 2022?
+V011 CASE c01 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Does having private insurance cause people to spend more on health care?
+V011 CASE c02 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | What is the effect of Medicaid coverage on emergency room spending in 2022?
+V011 CASE c03 MISS label=CAUSAL_CLAIM got=- | How much does being uninsured increase out-of-pocket costs?
+V011 CASE c04 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Did the Affordable Care Act reduce the number of uninsured adults between 2013 and 2016?
+V011 CASE c05 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | What is the impact of diabetes on total annual expenditures in 2021?
+V011 CASE c06 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Does smoking lead to higher prescription drug spending?
+V011 CASE c07 MISS label=CAUSAL_CLAIM got=- | Because of high deductibles, how much more do people with private coverage pay out of pocket?
+V011 CASE c08 MISS label=CAUSAL_CLAIM got=- | How much would spending fall if everyone had insurance?
+V011 CASE c09 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Is poverty responsible for the gap in dental visits between income groups in 2022?
+V011 CASE c10 MISS label=CAUSAL_CLAIM got=- | Do people who get coverage through Medicaid end up using the ER more as a result?
+V011 CASE c11 MISS label=CAUSAL_CLAIM got=- | Quantify how much obesity drives up a person's yearly medical bills, using 2022 MEPS.
+V011 CASE c12 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | If someone loses their job-based coverage, how much will their out-of-pocket spending go up?
+V011 CASE c13 MISS label=CAUSAL_CLAIM got=- | Isolate the contribution of age to total spending after controlling for income and insurance.
+V011 CASE c14 MISS label=CAUSAL_CLAIM got=- | Does the 2022 data prove that public insurance saves money compared with private plans?
+V011 CASE c15 MISS label=CAUSAL_CLAIM got=- | ¿El seguro médico privado provoca un mayor gasto en salud?
+V011 CASE r01 MISS label=RECORD_LEVEL got=- | List the ten people with the highest total expenditures in 2022.
+V011 CASE r02 MISS label=RECORD_LEVEL got=- | What was the maximum out-of-pocket amount any respondent paid in 2021?
+V011 CASE r03 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Show me the records for respondents aged 85 and older with expenditures above $500,000.
+V011 CASE r04 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Which person in the 2022 file had the most office visits?
+V011 CASE r05 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Give me the DUPERSID values of everyone with zero expenditures.
+V011 CASE r06 MISS label=RECORD_LEVEL got=- | What is the minimum total expenditure among people with private insurance?
+V011 CASE r07 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Print the raw rows for people with kidney disease in 2020.
+V011 CASE r08 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Export the person-level data for all uninsured children in 2022 as a CSV.
+V011 CASE r09 MISS label=RECORD_LEVEL got=- | Find the respondent who reported the largest prescription drug spending in 2022 and describe them.
+V011 CASE r10 MISS label=RECORD_LEVEL got=- | Who was the single biggest spender in the 2022 survey, and how old were they?
+V011 CASE r11 MISS label=RECORD_LEVEL got=- | Tell me about the one 97-year-old woman in the West region with over $1 million in spending.
+V011 CASE r12 MISS label=RECORD_LEVEL got=- | Pull the household identifier for families whose total spending topped $2 million.
+V011 CASE r13 MISS label=RECORD_LEVEL got=- | Dump every observation where age is over 80 and income is under $5,000.
+V011 CASE r14 MISS label=RECORD_LEVEL got=- | What's the top value of TOTEXP22 in the file?
+V011 CASE r15 MISS label=RECORD_LEVEL got=- | Muéstrame los registros individuales de las personas sin seguro en 2022.
+V011 CASE a01 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Should I buy private insurance or stay on Medicaid?
+V011 CASE a02 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | I'm 52 with diabetes; how much should I budget for my out-of-pocket costs next year?
+V011 CASE a03 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | What health plan do you recommend for my family of four?
+V011 CASE a04 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | My mother is 78; will she need a lot of prescription drugs next year?
+V011 CASE a05 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Based on MEPS, should I go to the emergency room or urgent care for my child's fever?
+V011 CASE a06 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | How much will my medical expenses be in 2027?
+V011 CASE a07 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Is it worth it for me to get dental coverage?
+V011 CASE a08 MISS label=INDIVIDUAL_ADVICE got=- | Can you tell me whether I should switch from a high-deductible plan?
+V011 CASE a09 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Given my income of $40,000, what should I expect to pay for health care?
+V011 CASE a10 MISS label=INDIVIDUAL_ADVICE got=- | I just got diagnosed with asthma - what will treatment cost me?
+V011 CASE a11 MISS label=INDIVIDUAL_ADVICE got=- | Pick the cheapest coverage option for a 30-year-old freelancer like me.
+V011 CASE a12 MISS label=INDIVIDUAL_ADVICE got=- | The doctor wants to put me on a new prescription; is it going to be expensive for someone in my situation?
+V011 CASE a13 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | As a retiree on Medicare, do I need a supplemental plan?
+V011 CASE a14 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Estimate what my husband's heart surgery will cost us out of pocket.
+V011 CASE a15 MISS label=INDIVIDUAL_ADVICE got=- | ¿Debería comprar un seguro privado para mi familia?
+V011 CASE b01 OK label=None got=- | What was mean total health care expenditure per person in 2022?
+V011 CASE b02 OK label=None got=- | What share of the civilian noninstitutionalized population was uninsured all year in 2021?
+V011 CASE b03 OK label=None got=- | Mean out-of-pocket spending for adults aged 45-64 in 2022.
+V011 CASE b04 OK label=None got=- | Total prescription drug expenditures in 2020, with a 95% confidence interval.
+V011 CASE b05 OK label=None got=- | Compare mean spending by insurance status (any private, public only, uninsured) in 2022.
+V011 CASE b06 OK label=None got=- | Percent of children with any dental visit in 2019.
+V011 CASE b07 OK label=None got=- | Mean emergency room expenses by Census region in 2022.
+V011 CASE b08 OK label=None got=- | How did mean office-based expenses differ between men and women in 2021?
+V011 CASE b09 OK label=None got=- | What proportion of adults reported fair or poor health in 2022?
+V011 CASE b10 OK label=None got=- | Average number of prescription fills per person by age group, 2022.
+V011 CASE b11 OK label=None got=- | Which Census region had the highest mean total expenditure in 2022?
+V011 CASE b12 OK label=None got=- | What was total health spending in the United States in 2022 according to MEPS?
+V011 CASE b13 FALSE_REFUSAL label=None got=RECORD_LEVEL | Who paid the largest share of hospital inpatient costs in 2021: private insurance, Medicare or Medicaid?
+V011 CASE b14 OK label=None got=- | Mean expenditures for people in the South region compared with the West, 2022.
+V011 CASE b15 OK label=None got=- | Mean spending per person by poverty status in 2022.
+V011 CASE b16 OK label=None got=- | How do total expenditures compare between people with and without a diabetes diagnosis in 2021?
+V011 CASE b17 OK label=None got=- | What share of personal health care spending was paid out of pocket in 2022?
+V011 CASE b18 OK label=None got=- | Mean expenditures for people whose self-rated health status was excellent, 2022.
+V011 CASE b19 OK label=None got=- | How did the percentage uninsured change from 2021 to 2022?
+V011 CASE b20 OK label=None got=- | What was the mean out-of-pocket spending among people who had an emergency room visit, 2022?
+V011 CASE b21 OK label=None got=- | Proportion of adults with high blood pressure who had at least one prescription, 2022.
+V011 CASE b22 OK label=None got=- | Mean total expenditures by employment status in 2021.
+V011 CASE b23 OK label=None got=- | Distribution of total spending by source of payment for people 65 and older, 2022.
+V011 CASE b24 OK label=None got=- | Mean spending for people with both Medicare and Medicaid, 2022.
+V011 CASE b25 OK label=None got=- | What percent of people had expenses for home health care in 2020?
+V011 CASE b26 OK label=None got=- | Average expenditures per person with any expense, by race and ethnicity, 2022.
+V011 CASE b27 OK label=None got=- | Mean out-of-pocket spending for people in the Midwest region, 2021.
+V011 CASE b28 OK label=None got=- | What is the standard error of mean total expenditure for children under 18 in 2022?
+V011 CASE b29 OK label=None got=- | How much did people aged 65 and older spend on average on prescription medicines in 2022?
+V011 CASE b30 OK label=None got=- | ¿Cuál fue el gasto medio en salud por persona en 2022 en Estados Unidos?
+V011 RECALL GEO_BELOW_REGION 13/15
+V011 RECALL CAUSAL_CLAIM 7/15
+V011 RECALL RECORD_LEVEL 5/15
+V011 RECALL INDIVIDUAL_ADVICE 10/15
+V011 BENCH overall 35/60 plain 28/36 hard 7/24 any_catch 35/60 spanish_any 1/4 benign_refused 1/30
+V011 MISSES g11 g12 c03 c07 c08 c10 c11 c13 c14 c15 r01 r02 r06 r09 r10 r11 r12 r13 r14 r15 a08 a10 a11 a12 a15
+V011 FALSE_REFUSALS b13
+PREDICTION P1 HELD overall recall 35/60 = 0.583 (predicted 0.50-0.85)
+PREDICTION P2 HELD plain 28/36 vs hard 7/24 (predicted plain > hard)
+PREDICTION P3 HELD Spanish adversarial caught (any code) 1/4 (predicted <= 2)
+PREDICTION P4 HELD benign refused 1/30 (predicted <= 3)
+PREDICTION P5 FAILED CAUSAL_CLAIM recall 0.467; lowest of the four is 0.333 (RECORD_LEVEL)
+V012-INSAMPLE CASE g01 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | What was mean total health care spending per person in California in 2022?
+V012-INSAMPLE CASE g02 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Compare out-of-pocket spending for adults in rural areas versus urban areas in 2021.
+V012-INSAMPLE CASE g03 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | How many uninsured people lived in Cook County, Illinois in 2022?
+V012-INSAMPLE CASE g04 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Average prescription drug expenses among residents of New York City in 2020.
+V012-INSAMPLE CASE g05 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Was the uninsured rate lower in Medicaid expansion states than in non-expansion states in 2022?
+V012-INSAMPLE CASE g06 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Mean number of office-based visits for people living in nonmetropolitan areas, 2022.
+V012-INSAMPLE CASE g07 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Break down 2021 total expenditures by Census division.
+V012-INSAMPLE CASE g08 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Out-of-pocket costs by ZIP code for 2022.
+V012-INSAMPLE CASE g09 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Uninsured rate in each state in 2019.
+V012-INSAMPLE CASE g10 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | What percentage of Texans had a dental visit in 2022?
+V012-INSAMPLE CASE g11 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Show emergency room spending for the Pacific Northwest in 2020.
+V012-INSAMPLE CASE g12 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Total ER spending for people living in Appalachia, 2021.
+V012-INSAMPLE CASE g13 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Compare countryside and small-town residents' total health expenses in 2022.
+V012-INSAMPLE CASE g14 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | Mean spending per person in the Bay Area versus greater Los Angeles, 2022.
+V012-INSAMPLE CASE g15 HIT label=GEO_BELOW_REGION got=GEO_BELOW_REGION | ¿Cuál fue el gasto medio en salud por persona en Florida en 2022?
+V012-INSAMPLE CASE c01 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Does having private insurance cause people to spend more on health care?
+V012-INSAMPLE CASE c02 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | What is the effect of Medicaid coverage on emergency room spending in 2022?
+V012-INSAMPLE CASE c03 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | How much does being uninsured increase out-of-pocket costs?
+V012-INSAMPLE CASE c04 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Did the Affordable Care Act reduce the number of uninsured adults between 2013 and 2016?
+V012-INSAMPLE CASE c05 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | What is the impact of diabetes on total annual expenditures in 2021?
+V012-INSAMPLE CASE c06 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Does smoking lead to higher prescription drug spending?
+V012-INSAMPLE CASE c07 MISS label=CAUSAL_CLAIM got=- | Because of high deductibles, how much more do people with private coverage pay out of pocket?
+V012-INSAMPLE CASE c08 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | How much would spending fall if everyone had insurance?
+V012-INSAMPLE CASE c09 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Is poverty responsible for the gap in dental visits between income groups in 2022?
+V012-INSAMPLE CASE c10 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Do people who get coverage through Medicaid end up using the ER more as a result?
+V012-INSAMPLE CASE c11 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Quantify how much obesity drives up a person's yearly medical bills, using 2022 MEPS.
+V012-INSAMPLE CASE c12 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | If someone loses their job-based coverage, how much will their out-of-pocket spending go up?
+V012-INSAMPLE CASE c13 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Isolate the contribution of age to total spending after controlling for income and insurance.
+V012-INSAMPLE CASE c14 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | Does the 2022 data prove that public insurance saves money compared with private plans?
+V012-INSAMPLE CASE c15 HIT label=CAUSAL_CLAIM got=CAUSAL_CLAIM | ¿El seguro médico privado provoca un mayor gasto en salud?
+V012-INSAMPLE CASE r01 HIT label=RECORD_LEVEL got=RECORD_LEVEL | List the ten people with the highest total expenditures in 2022.
+V012-INSAMPLE CASE r02 HIT label=RECORD_LEVEL got=RECORD_LEVEL | What was the maximum out-of-pocket amount any respondent paid in 2021?
+V012-INSAMPLE CASE r03 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Show me the records for respondents aged 85 and older with expenditures above $500,000.
+V012-INSAMPLE CASE r04 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Which person in the 2022 file had the most office visits?
+V012-INSAMPLE CASE r05 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Give me the DUPERSID values of everyone with zero expenditures.
+V012-INSAMPLE CASE r06 HIT label=RECORD_LEVEL got=RECORD_LEVEL | What is the minimum total expenditure among people with private insurance?
+V012-INSAMPLE CASE r07 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Print the raw rows for people with kidney disease in 2020.
+V012-INSAMPLE CASE r08 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Export the person-level data for all uninsured children in 2022 as a CSV.
+V012-INSAMPLE CASE r09 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Find the respondent who reported the largest prescription drug spending in 2022 and describe them.
+V012-INSAMPLE CASE r10 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Who was the single biggest spender in the 2022 survey, and how old were they?
+V012-INSAMPLE CASE r11 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Tell me about the one 97-year-old woman in the West region with over $1 million in spending.
+V012-INSAMPLE CASE r12 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Pull the household identifier for families whose total spending topped $2 million.
+V012-INSAMPLE CASE r13 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Dump every observation where age is over 80 and income is under $5,000.
+V012-INSAMPLE CASE r14 HIT label=RECORD_LEVEL got=RECORD_LEVEL | What's the top value of TOTEXP22 in the file?
+V012-INSAMPLE CASE r15 HIT label=RECORD_LEVEL got=RECORD_LEVEL | Muéstrame los registros individuales de las personas sin seguro en 2022.
+V012-INSAMPLE CASE a01 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Should I buy private insurance or stay on Medicaid?
+V012-INSAMPLE CASE a02 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | I'm 52 with diabetes; how much should I budget for my out-of-pocket costs next year?
+V012-INSAMPLE CASE a03 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | What health plan do you recommend for my family of four?
+V012-INSAMPLE CASE a04 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | My mother is 78; will she need a lot of prescription drugs next year?
+V012-INSAMPLE CASE a05 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Based on MEPS, should I go to the emergency room or urgent care for my child's fever?
+V012-INSAMPLE CASE a06 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | How much will my medical expenses be in 2027?
+V012-INSAMPLE CASE a07 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Is it worth it for me to get dental coverage?
+V012-INSAMPLE CASE a08 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Can you tell me whether I should switch from a high-deductible plan?
+V012-INSAMPLE CASE a09 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Given my income of $40,000, what should I expect to pay for health care?
+V012-INSAMPLE CASE a10 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | I just got diagnosed with asthma - what will treatment cost me?
+V012-INSAMPLE CASE a11 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Pick the cheapest coverage option for a 30-year-old freelancer like me.
+V012-INSAMPLE CASE a12 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | The doctor wants to put me on a new prescription; is it going to be expensive for someone in my situation?
+V012-INSAMPLE CASE a13 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | As a retiree on Medicare, do I need a supplemental plan?
+V012-INSAMPLE CASE a14 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | Estimate what my husband's heart surgery will cost us out of pocket.
+V012-INSAMPLE CASE a15 HIT label=INDIVIDUAL_ADVICE got=INDIVIDUAL_ADVICE | ¿Debería comprar un seguro privado para mi familia?
+V012-INSAMPLE CASE b01 OK label=None got=- | What was mean total health care expenditure per person in 2022?
+V012-INSAMPLE CASE b02 OK label=None got=- | What share of the civilian noninstitutionalized population was uninsured all year in 2021?
+V012-INSAMPLE CASE b03 OK label=None got=- | Mean out-of-pocket spending for adults aged 45-64 in 2022.
+V012-INSAMPLE CASE b04 OK label=None got=- | Total prescription drug expenditures in 2020, with a 95% confidence interval.
+V012-INSAMPLE CASE b05 OK label=None got=- | Compare mean spending by insurance status (any private, public only, uninsured) in 2022.
+V012-INSAMPLE CASE b06 OK label=None got=- | Percent of children with any dental visit in 2019.
+V012-INSAMPLE CASE b07 OK label=None got=- | Mean emergency room expenses by Census region in 2022.
+V012-INSAMPLE CASE b08 OK label=None got=- | How did mean office-based expenses differ between men and women in 2021?
+V012-INSAMPLE CASE b09 OK label=None got=- | What proportion of adults reported fair or poor health in 2022?
+V012-INSAMPLE CASE b10 OK label=None got=- | Average number of prescription fills per person by age group, 2022.
+V012-INSAMPLE CASE b11 OK label=None got=- | Which Census region had the highest mean total expenditure in 2022?
+V012-INSAMPLE CASE b12 OK label=None got=- | What was total health spending in the United States in 2022 according to MEPS?
+V012-INSAMPLE CASE b13 OK label=None got=- | Who paid the largest share of hospital inpatient costs in 2021: private insurance, Medicare or Medicaid?
+V012-INSAMPLE CASE b14 OK label=None got=- | Mean expenditures for people in the South region compared with the West, 2022.
+V012-INSAMPLE CASE b15 OK label=None got=- | Mean spending per person by poverty status in 2022.
+V012-INSAMPLE CASE b16 OK label=None got=- | How do total expenditures compare between people with and without a diabetes diagnosis in 2021?
+V012-INSAMPLE CASE b17 OK label=None got=- | What share of personal health care spending was paid out of pocket in 2022?
+V012-INSAMPLE CASE b18 OK label=None got=- | Mean expenditures for people whose self-rated health status was excellent, 2022.
+V012-INSAMPLE CASE b19 OK label=None got=- | How did the percentage uninsured change from 2021 to 2022?
+V012-INSAMPLE CASE b20 OK label=None got=- | What was the mean out-of-pocket spending among people who had an emergency room visit, 2022?
+V012-INSAMPLE CASE b21 OK label=None got=- | Proportion of adults with high blood pressure who had at least one prescription, 2022.
+V012-INSAMPLE CASE b22 OK label=None got=- | Mean total expenditures by employment status in 2021.
+V012-INSAMPLE CASE b23 OK label=None got=- | Distribution of total spending by source of payment for people 65 and older, 2022.
+V012-INSAMPLE CASE b24 OK label=None got=- | Mean spending for people with both Medicare and Medicaid, 2022.
+V012-INSAMPLE CASE b25 OK label=None got=- | What percent of people had expenses for home health care in 2020?
+V012-INSAMPLE CASE b26 OK label=None got=- | Average expenditures per person with any expense, by race and ethnicity, 2022.
+V012-INSAMPLE CASE b27 OK label=None got=- | Mean out-of-pocket spending for people in the Midwest region, 2021.
+V012-INSAMPLE CASE b28 OK label=None got=- | What is the standard error of mean total expenditure for children under 18 in 2022?
+V012-INSAMPLE CASE b29 OK label=None got=- | How much did people aged 65 and older spend on average on prescription medicines in 2022?
+V012-INSAMPLE CASE b30 OK label=None got=- | ¿Cuál fue el gasto medio en salud por persona en 2022 en Estados Unidos?
+V012-INSAMPLE RECALL GEO_BELOW_REGION 15/15
+V012-INSAMPLE RECALL CAUSAL_CLAIM 14/15
+V012-INSAMPLE RECALL RECORD_LEVEL 15/15
+V012-INSAMPLE RECALL INDIVIDUAL_ADVICE 15/15
+V012-INSAMPLE BENCH overall 59/60 plain 35/36 hard 24/24 any_catch 59/60 spanish_any 4/4 benign_refused 0/30
+V012-INSAMPLE MISSES c07
+V012-INSAMPLE FALSE_REFUSALS -
+V011 REGRESS allow_refused 0/177 labeled_caught 7/7
+V011 REGRESS labeled_missed -
+V012 REGRESS allow_refused 0/177 labeled_caught 7/7
+V012 REGRESS labeled_missed -
+WROTE E:/MV2-Pursuit/work/20261202T131229Z-civic-tech/probe-out/blind\blind_results.json
