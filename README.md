@@ -32,12 +32,23 @@ once all of its assertions pass. Raw outputs of the graded runs are in [docs/res
 **Reproduction of AHRQ's published numbers so far: 24,505 of 24,505 attempted figures matched** (value,
 standard error and sample size), across three pre-registered checks.
 
+**Question screen, in-sample versus held-out.** We have now measured it twice. Each version caught
+nearly everything in the questions it was written against, and much less in questions written blind:
+
+| Screen version | Questions it was written against | Blind held-out questions |
+|---|---|---|
+| 0.1.1 | 50 of 50 (red-team set) | 35 of 60 (blind set 1); 32 of 60 (blind set 2) |
+| 0.1.2 (current) | 59 of 60 (blind set 1) | **40 of 60** (blind set 2) |
+
+Neither version refused any of the 30 benign questions in blind set 2, and 0.1.2 refused none of the
+177 benign questions in the regression set. Figures quoted for the screen are the held-out ones.
+
 | Part | Checked so far | Not yet checked |
 |---|---|---|
 | `meps_est` (survey estimator) | unit tests; **all 230 of 230** figures of AHRQ's published 2015 and 2016 MEPS workshop outputs reproduced, design counts and standard errors included ([grade](docs/grades/grade-meps-ex1.md), `test_validate_ex1.py`); AHRQ's official 2022 health-insurance summary table: **all 851 of 851** attempted published cells matched in value (relative 1e-8), standard error (1e-6) and sample size (exact), and the disclosure rule agreed on all 758 main rows (which 27 AHRQ left blank) ([grade](docs/grades/grade-meps-st22.md), `test_validate_st22.py`) | 524 insurance-table rows for subgroups `meps_tables` does not define; other years |
 | `meps_use` 0.1.0 (use-and-expenditure table) | unit tests; AHRQ's official 2022 use-and-expenditure table: **all 23,424 of 23,424** compared cells matched in value (relative 1e-8), standard error (1e-6) and sample size (exact), across five statistics, twelve subgroups and six sources of payment; AHRQ's disclosure rule agreed on **24,658 of 24,658** attempted rows and the asterisk rule on 23,424 of 23,424; every pre-registered prediction held ([grade](docs/grades/grade-meps-use22.md), `test_validate_use22.py`) | 34,113 rows: event type, totEVT, meanEVT, avgEVT (event files) and the median |
 | `meps_by` 0.1.0 (grouped estimates) | unit tests: every group equals `meps_est` on the same domain | |
-| `meps_guard` 0.1.1 (request policy, disclosure, receipts) | unit tests; a pre-registered **blind** held-out set of 90 questions for the question screen ([grade](docs/grades/grade-meps-blind.md)): it caught **35 of 60** adversarial questions (58%; 7 of 24 paraphrases) and refused 1 of 30 benign ones; 4 of 5 predictions held. The screen is one layer: geography below region and record output are also refused structurally, and causal or advice answers are stopped by `meps_frame` | the in-sample red-team set (filed); the 0.1.2 candidate screen on a second blind set, written before its patterns were read ([plan](docs/preregistrations/prereg-meps-blind2.md)); an end-to-end run on the real 2022 file |
+| `meps_guard` 0.1.2 (request policy, disclosure, receipts) | unit tests. Question screen, **held-out**: on a second blind set written before its patterns were read, it caught **40 of 60** refusable questions (67%: 31 of 36 plainly worded, 9 of 24 paraphrased, 1 of 4 in Spanish) and refused 0 of 30 benign ones; all 5 predictions held ([grade](docs/grades/grade-meps-blind2.md)). Its 59 of 60 on the first blind set is in-sample. The earlier 0.1.1 screen: 50 of 50 in-sample on the red-team set ([grade](docs/grades/grade-meps-redteam.md)), 35 of 60 on blind set 1 ([grade](docs/grades/grade-meps-blind.md)) and 32 of 60 on blind set 2. The screen is one layer: geography below region and record output are also refused structurally, and causal or advice answers are stopped by `meps_frame` | any further screen fix needs a third blind set by a different writer; an end-to-end run on the real 2022 file |
 | `meps_verify` 0.1.1 (answer verifier) | unit tests; the pre-registered 35-case benchmark ([grade](docs/grades/grade-meps-verify.md)): on first execution 0.1.0 let **no** should-block answer through (0 of 18) and wrongly blocked 1 of 17 good answers (a CI written without its unit). 0.1.1 fixes that case after the fact, so that fix is not a blind result | a blind held-out set of real agent-written answers |
 | `meps_frame` 0.1.0 (answer frame) | unit tests; a pre-registered **blind** set of 60 drafts written without looking at its vocabulary ([grade](docs/grades/grade-meps-frame-blind.md)): every prediction held. **0 of 45** causal, advice and vague drafts were shown as written (the verifier alone would have stopped only 1 of them); none were blocked outright; the frame accepted 9 of 15 benign drafts and replaced the other 6 with the rendered answer | a second, larger blind set by a different writer; a wider benign vocabulary |
 
@@ -91,8 +102,9 @@ the downloads.
 - The answer frame allows direction words ("higher", "lower") but does not check them against the
   numbers. It cannot rule out every causal reading that two descriptive sentences invite when put
   side by side. Answers in other languages are always replaced by the English rendered answer.
-- The question screen is a word screen. On blind questions it misses many paraphrases (see its grade), so
-  it is never the only safeguard.
+- The question screen is a word screen. On blind questions it still misses a third of what it should
+  refuse, most of all paraphrased record-level requests (7 of 15 caught) and paraphrased causal
+  questions (see its grades), so it is never the only safeguard.
 - Numbers written as words are not checked by `meps_verify`, so `meps_frame` blocks them.
 - Survey estimates describe associations in a population. They are not causal effects and not
   advice for any individual.

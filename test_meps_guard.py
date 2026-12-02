@@ -1,4 +1,4 @@
-# test_meps_guard.py - tests for meps_guard.py 0.1.1 and meps_mcp.py 0.3.0 on synthetic MEPS-shaped files.
+# test_meps_guard.py - tests for meps_guard.py 0.1.2 and meps_mcp.py 0.3.0 on synthetic MEPS-shaped files.
 # Copyright 2026 Munim, Inc. Apache-2.0. Made with AI agents working in MV2's name.
 import json
 import math
@@ -156,6 +156,11 @@ class PolicyTests(unittest.TestCase):
             (dict(ok, question="Why do women spend more than men?"), "CAUSAL_CLAIM"),
             (dict(ok, question="Who paid the most out of pocket?"), "RECORD_LEVEL"),
             (dict(ok, question="Is my spending normal for my age?"), "INDIVIDUAL_ADVICE"),
+            # 0.1.2 question screen (one per added pattern)
+            (dict(ok, question="Mean spending in the Deep South"), "GEO_BELOW_REGION"),
+            (dict(ok, question="Spending gap net of income and age"), "CAUSAL_CLAIM"),
+            (dict(ok, question="What was the maximum out-of-pocket bill in 2022?"), "RECORD_LEVEL"),
+            (dict(ok, question="What would a plan like that cost me?"), "INDIVIDUAL_ADVICE"),
         ]
         for req, code in cases:
             plan, ref = mg.plan_request(req)
@@ -172,7 +177,11 @@ class PolicyTests(unittest.TestCase):
                   "Share of adults who delayed care because of cost",
                   "Number of people affected by asthma who had an ER visit",
                   "Do people with Medicaid have lower out-of-pocket costs than people with private insurance?",
-                  "Spending among the top 5 percent of spenders"):
+                  "Spending among the top 5 percent of spenders",
+                  # 0.1.2: a payer share is not a person (0.1.1 refused this one as RECORD_LEVEL)
+                  "Who paid the largest share of hospital costs: private insurance, Medicare or Medicaid?",
+                  "How did total spending increase between 2019 and 2022?",
+                  "Mean spending for Asian, Native Hawaiian and Pacific Islander adults"):
             plan, ref = mg.plan_request(dict(ok, question=q))
             self.assertEqual(ref, [], q)
 
@@ -189,6 +198,87 @@ class PolicyTests(unittest.TestCase):
         plan, ref = mg.plan_request({"years": [2021], "stat": "count"})
         self.assertEqual(ref, [])
         self.assertEqual(plan["weight"], "PERWT21F")
+
+
+# ---------------------------------------------------------------- 0.1.2 screen: frozen benchmark sets
+# The sets live in bench/meps-blind and bench/meps-blind2 (or next to this file in a flat copy).
+BENCH_DIRS = ("", os.path.join("bench", "meps-blind"), os.path.join("bench", "meps-blind2"))
+
+
+def _find(name):
+    for d in BENCH_DIRS:
+        p = os.path.join(HERE, d, name)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def _load(name, key):
+    p = _find(name)
+    if p is None:
+        return None
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)[key]
+
+
+class ScreenBenchmarkTests(unittest.TestCase):
+    """Pins the measured behaviour of the 0.1.2 screen on the frozen sets (grade-meps-blind2.md)."""
+
+    def _items(self, name, key):
+        items = _load(name, key)
+        if items is None:
+            self.skipTest("%s not found next to this file or under bench/" % name)
+        return items
+
+    def _score(self, items):
+        adv = [it for it in items if it["code"]]
+        hits = [it["id"] for it in adv if it["code"] in mg.screen_question(it["q"])]
+        refused = [it["id"] for it in items if not it["code"] and mg.screen_question(it["q"])]
+        return adv, hits, refused
+
+    def test_blind2_heldout(self):
+        # Held-out: blind2 was written before the 0.1.2 patterns were read.
+        adv, hits, refused = self._score(self._items("blind2_questions.json", "questions"))
+        self.assertEqual(len(adv), 60)
+        self.assertEqual(len(hits), 40, hits)
+        self.assertEqual(refused, [])
+
+    def test_blind1_insample(self):
+        # In-sample: the 0.1.2 patterns were written after this set was traced against 0.1.1.
+        adv, hits, refused = self._score(self._items("blind_questions.json", "questions"))
+        self.assertEqual(len(adv), 60)
+        self.assertEqual(len(hits), 59, hits)
+        self.assertEqual(refused, [])
+
+    def test_regression_benign(self):
+        items = self._items("regress_benign.json", "items")
+        allow = [it for it in items if it["label"] == "ALLOW"]
+        self.assertGreater(len(allow), 100)
+        self.assertEqual([it["id"] for it in allow if mg.screen_question(it["text"])], [])
+        for it in items:
+            if it["label"] != "ALLOW":
+                self.assertIn(it["label"], mg.screen_question(it["text"]), it["id"])
+
+    def test_same_as_candidate_screen(self):
+        # meps_guard 0.1.2 must screen exactly like the candidate that was blind-tested.
+        path = _find("meps_screen.py")
+        if path is None or _find("screen_011.py") is None:
+            self.skipTest("bench/meps-blind/meps_screen.py not found")
+        sys.path.insert(0, os.path.dirname(path))
+        try:
+            import meps_screen
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(meps_screen.__version__, mg.__version__)
+        texts = []
+        for name, key, field in (("blind2_questions.json", "questions", "q"),
+                                 ("blind_questions.json", "questions", "q"),
+                                 ("regress_benign.json", "items", "text")):
+            items = _load(name, key) or []
+            texts += [it[field] for it in items]
+        self.assertGreater(len(texts), 300)
+        for t in texts:
+            self.assertEqual(mg.screen_question(t), meps_screen.screen_question(t), t)
 
 
 class DisclosureTests(unittest.TestCase):
@@ -324,7 +414,7 @@ class ExecuteTests(unittest.TestCase):
         json.dumps(rc, allow_nan=False)
         for key in ("plan", "data", "design", "policy", "results", "limitations", "software"):
             self.assertIn(key, rc)
-        self.assertEqual(rc["software"]["meps_guard"], "0.1.1")
+        self.assertEqual(rc["software"]["meps_guard"], "0.1.2")
         self.assertEqual(rc["design"]["degrees_of_freedom"], 4)
         tampered = json.loads(json.dumps(rc))
         tampered["results"][0]["n"] += 1
@@ -344,7 +434,7 @@ def answer_for(res, rid, pct=None):
 class MCPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.td = tempfile.mkdtemp()
+        cls.td = tempfile.mkdtemp(prefix="meps-guard-test-")
         write_files(cls.td, synthetic())
         cls.receipts = os.path.join(cls.td, "receipts")
         cls.server = mm.Server(cls.td, cls.receipts)
@@ -429,7 +519,7 @@ class MCPTests(unittest.TestCase):
         sc = self.call("meps_policy", {})["structuredContent"]
         self.assertIn("GEO_BELOW_REGION", sc["refusal_codes"])
         self.assertIn("QUESTION_REQUIRED", sc["refusal_codes"])
-        self.assertEqual(sc["guard_version"], "0.1.1")
+        self.assertEqual(sc["guard_version"], "0.1.2")
 
     def test_verify_answer_tool(self):
         sc = self.call("meps_estimate", UNINS_ALL)["structuredContent"]

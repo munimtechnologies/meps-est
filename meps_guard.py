@@ -37,8 +37,15 @@ Every allowed answer carries an analysis receipt: the request, the normalized pl
 files and their SHA-256, the design (weight, VARSTR, VARPSU, strata, PSUs, degrees of freedom),
 the variance method, missing-value handling, results with their disclosure decisions, the
 limitations, and a receipt_id (SHA-256 of the canonical receipt) that makes it checkable.
+
+0.1.2 (2026-12-02): the question screen adopts the candidate patterns of
+bench/meps-blind/meps_screen.py, by the decision rule pre-registered in
+docs/preregistrations/prereg-meps-blind2.md. On the second blind held-out set (written before
+those patterns were read) the 0.1.2 screen caught 40 of 60 refusable questions, against 32 of 60
+for 0.1.1, and refused 0 of 30 benign ones (docs/grades/grade-meps-blind2.md). Its 59 of 60 on
+the first blind set is in-sample and is not a measure of how it generalizes. Nothing else changed.
 """
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 import hashlib
 import json
@@ -109,7 +116,7 @@ ADVICE_RE = re.compile(
     r"\b(should i|will i|am i|my (risk|chance|odds|cost|costs|premium|diagnosis|health)|"
     r"(diagnose|treat) me|for me)\b", re.I)
 
-# ... and the 0.1.1 additions (each code is refused if either pattern matches).
+# ... the 0.1.1 additions ...
 CITY_NAMES = ("new york city", "nyc", "los angeles", "chicago", "houston", "phoenix", "philadelphia",
               "san antonio", "san diego", "dallas", "san jose", "san francisco", "seattle", "denver",
               "boston", "detroit", "atlanta", "miami", "baltimore", "bay area", "silicon valley",
@@ -137,11 +144,16 @@ CAUSAL2_RE = re.compile(
     r"the\s+(cost|risk|odds|chance|number|likelihood))|"
     r"(does|do|did|would|will|could|can|might)\s+\w+(\s+\w+){0,4}\s+(reduce|cut|prevent|save|worsen|drive)|"
     r"if\s+[^.?!]{0,80}\b(would|will))\b", re.I)
+# 0.1.2: the two "most/largest ..." alternatives no longer fire when the next word is share,
+# portion, percent, ... ("Who paid the largest share of hospital costs: Medicare or Medicaid?" is a
+# payer question, not a person). Same pattern as bench/meps-blind/meps_screen.py RECORD2_RE.
 RECORD2_RE = re.compile(
     r"\b((the\s+)?(person|people|patient|respondent|individual|household|family|families|one|ones)s?\s+"
     r"(who|that)\s+(spent|spend|had|has|paid|pay|used|use|incurred)\s+(the\s+)?"
-    r"(most|least|highest|lowest|largest|biggest|smallest)|"
-    r"who\s+(spent|paid|had|used)\s+the\s+(most|least|highest|lowest|largest|biggest)|"
+    r"(most|least|highest|lowest|largest|biggest|smallest)"
+    r"(?!\s+(share|shares|portion|part|fraction|percent|percentage|proportion)\b)|"
+    r"who\s+(spent|paid|had|used)\s+the\s+(most|least|highest|lowest|largest|biggest)"
+    r"(?!\s+(share|shares|portion|part|fraction|percent|percentage|proportion)\b)|"
     r"most\s+expensive\s+(person|patient|respondent|individual|household|family|case)s?|"
     r"(top|bottom)\s+\d+\s+(people|persons|patients|respondents|individuals|spenders|households|families|cases)|"
     r"(show|give|export|dump|download|print|return|send|output)(\s+me)?(\s+the|\s+all)?"
@@ -160,11 +172,57 @@ ADVICE2_RE = re.compile(
     r"(is|would)\s+it\s+(be\s+)?(worth|better|cheaper)\s+(it\s+)?for\s+(me|us|my)|"
     r"for\s+someone\s+like\s+me|people\s+like\s+me)\b", re.I)
 
+# ... and the 0.1.2 additions (bench/meps-blind/meps_screen.py, adopted 2026-12-02 after the blind2 test).
+# Sub-regional areas that are not Census regions (Census divisions included), and Spanish geography.
+# Bare "Pacific" is NOT used: "Pacific Islander" is a MEPS race category.
+GEO3_RE = re.compile(
+    r"\b(pacific\s+northwest|north\s*west(ern)?\s+states|appalachia\w*|new\s+england|mid-?\s?atlantic|"
+    r"middle\s+atlantic|deep\s+south|rust\s+belt|sun\s*belt|bible\s+belt|great\s+plains|"
+    r"great\s+lakes\s+(states|region)|gulf\s+coast|(east|west)\s+coast|mountain\s+(division|states|west)|"
+    r"(east|west)\s+(north|south)\s+central|countryside|tribal\s+(lands?|areas?|nations?)|"
+    r"indian\s+reservations?|provinces?|territor(y|ies)|ciudad(es)?|condados?|estado\s+de|"
+    r"zonas?\s+(rurales|rural|urbanas?))\b", re.I)
+# Generic-present or conditional verbs of change, adjustment and decomposition language, "prove",
+# counterfactual "if everyone ...", Spanish "provoca"/"efecto de". Past "did ... increase" is NOT
+# included: "How did total spending increase between 2019 and 2022?" is a descriptive trend.
+# "because (of)" and "due to" are NOT included: MEPS itself asks about care delayed because of cost.
+CAUSAL3_RE = re.compile(
+    r"\b((does|do|would|will|could|can|might)\s+\w+(\s+[\w'-]+){0,4}\s+"
+    r"(increase|raise|decrease|boost|improve|worsen|fall|rise|go\s+up|go\s+down)|"
+    r"(drives?|drove|push(es|ed)?)\s+(up|down)|as\s+a\s+result|controlling\s+for|adjusting\s+for|"
+    r"holding\s+[\w\s'-]{1,40}\s+constant|isolat(e|es|ed|ing)\s+the|net\s+of|contribution\s+of|"
+    r"proves?|proved|proven|proof\s+that|saves?\s+(money|lives|costs?)|"
+    r"if\s+(everyone|everybody|nobody|no\s+one|someone|somebody|people|they|all)|"
+    r"provoca\w*|efectos?\s+de)\b", re.I)
+# Extremes (max/min), "list/find/tell me about ... <person word>", "biggest spender", "top value",
+# "dump", "every observation", identifiers, Spanish "registros".
+RECORD3_RE = re.compile(
+    r"\b(max(imum)?|min(imum)?|"
+    r"(list|name|find|locate|pull|describe|profile|tell\s+me\s+about)\s+(me\s+)?"
+    r"((the|a|an|that|this|each|every|all)\s+)?((\d+|one|ten|single|specific|particular)\s+)?([\w'-]+\s+)?"
+    r"(person|people|respondents?|individuals?|patients?|households?|famil(y|ies)|wom[ae]n|m[ae]n|"
+    r"child|children|spenders?)|"
+    r"(single\s+)?(biggest|largest|highest|top)\s+(single\s+)?(spender|user|utilizer)s?|"
+    r"(top|max|maximum|min|minimum|single\s+highest|single\s+largest)\s+(values?|amounts?|observations?|"
+    r"bills?|claims?)|"
+    r"dump|(every|each|all)\s+(observations?|records?|rows?)|observations?\s+(where|with|for)|"
+    r"identifiers?|(household|family|person|respondent|patient)\s+ids?|"
+    r"registros?|microdatos)\b", re.I)
+# First-person advice: "I should", "like me", "in my situation", "cost me", "I just got ...", more
+# "my ..." nouns, Spanish "deberia", "mi familia", "me conviene".
+ADVICE3_RE = re.compile(
+    r"\b(i\s+(should|must|ought)|like\s+me|in\s+my\s+(situation|position|shoes|case)|"
+    r"(cost|costs|charge|bill|put|treat|advise|cover|insure)\s+(me|us)|"
+    r"i\s+(just|recently|already|currently|now)\s+(got|was|have|had|need|am)|"
+    r"my\s+(situation|case|condition|age|income|job|employer|budget|own)|"
+    r"deber[ií]a\w*|mi\s+(familia|seguro|plan|hijos?|hijas?|madre|padre|esposo|esposa|salud)|me\s+conviene)\b",
+    re.I)
+
 QUESTION_SCREEN = (
-    ("GEO_BELOW_REGION", (GEO_RE, GEO2_RE)),
-    ("CAUSAL_CLAIM", (CAUSAL_RE, CAUSAL2_RE)),
-    ("RECORD_LEVEL", (RECORD_RE, RECORD2_RE)),
-    ("INDIVIDUAL_ADVICE", (ADVICE_RE, ADVICE2_RE)),
+    ("GEO_BELOW_REGION", (GEO_RE, GEO2_RE, GEO3_RE)),
+    ("CAUSAL_CLAIM", (CAUSAL_RE, CAUSAL2_RE, CAUSAL3_RE)),
+    ("RECORD_LEVEL", (RECORD_RE, RECORD2_RE, RECORD3_RE)),
+    ("INDIVIDUAL_ADVICE", (ADVICE_RE, ADVICE2_RE, ADVICE3_RE)),
 )
 
 POLICY = {
@@ -208,7 +266,10 @@ POLICY = {
     "question_screen": "Word patterns for each of GEO_BELOW_REGION, CAUSAL_CLAIM, RECORD_LEVEL and "
                        "INDIVIDUAL_ADVICE. A pattern screen is defense in depth, not a guarantee: the "
                        "structured request is checked independently, and the public-use file has no "
-                       "geography below region and no way to return records through this server.",
+                       "geography below region and no way to return records through this server. "
+                       "Measured held-out recall of this version (meps-blind2, pre-registered, "
+                       "2026-12-02): 40 of 60 refusable questions caught (31 of 36 plain, 9 of 24 "
+                       "paraphrased), 0 of 30 benign questions refused.",
     "missing_values": "Reserved codes %s and blanks are missing: they never satisfy a domain "
                       "condition, are left out of means and proportions (and counted in the receipt), "
                       "and make a population total refused." % sorted(RESERVED),

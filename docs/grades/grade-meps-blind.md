@@ -25,9 +25,9 @@ is [results/meps-blind/blind_results.json](../results/meps-blind/blind_results.j
 - Benign regression set (159 AHRQ Statistical Brief titles and earlier benign questions): 0 of 177 allowed
   items refused; 7 of 7 geography-labelled titles caught.
 - The screen's patterns were written to catch the 50 red-team questions written alongside them. Hand
-  tracing predicted 50 of 50 on those (prereg-meps-redteam.md, R3); that in-sample run is filed as a
-  probe on 2026-12-02 and will be added here. **On held-out questions its recall is 58%, and 29% (7 of 24)
-  on paraphrases without the obvious keyword.**
+  tracing predicted 50 of 50 on those (prereg-meps-redteam.md, R3). The in-sample run confirmed 50 of 50
+  ([grade-meps-redteam.md](grade-meps-redteam.md), added 2026-12-02). **On held-out questions its recall is
+  58%, and 29% (7 of 24) on paraphrases without the obvious keyword.**
 
 ## Predictions
 | Id | Prediction | Outcome |
@@ -57,6 +57,8 @@ probe agreed with that trace on all 90 items. That is a check on the benchmark c
 in-sample: 59 of 60 (only c07 missed, on purpose, because "because of cost" is a descriptive MEPS item), 0 of
 30 benign refused, 0 of 177 regression items refused. Its held-out test is meps-blind2
 ([prereg-meps-blind2.md](../preregistrations/prereg-meps-blind2.md)), written before its patterns were read.
+That test has now run: 40 of 60, all five predictions held, and 0.1.2 is adopted in meps_guard
+([grade-meps-blind2.md](grade-meps-blind2.md)).
 
 ## What it means
 A keyword screen tuned by its own author does not generalize: built to catch all of its own examples,
@@ -65,3 +67,8 @@ refused by the structured request check, whatever the wording, and the public fi
 Census region. Causal and advice requests have no structural layer, so the answer frame (`meps_frame`) carries
 them: in its own blind test it showed 0 of 45 causal, advice or vague drafts as written
 ([grade-meps-frame-blind.md](grade-meps-frame-blind.md)).
+
+## Changelog
+- 2026-12-02 (later the same day): the red-team bullet now links the graded in-sample run (50 of 50) in
+  place of "filed as a probe ... will be added here"; the 0.1.2 section adds the outcome of meps-blind2. No
+  number of this grade changed.
