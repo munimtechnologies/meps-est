@@ -1,0 +1,116 @@
+{
+ "comparison": null,
+ "data": {
+  "data_file": "h243dat.zip",
+  "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+  "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+  "layout_file": "h243su.txt",
+  "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+  "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+  "puf": "H243",
+  "survey": "MEPS Household Component, full-year consolidated public-use file",
+  "year": 2022
+ },
+ "design": {
+  "degrees_of_freedom": 259,
+  "psu": "VARPSU",
+  "psu_count": 364,
+  "records_positive_weight": 21747,
+  "records_read": 22431,
+  "records_weight_le_0_left_out": 684,
+  "singleton_strata": 0,
+  "strata": "VARSTR",
+  "strata_count": 105,
+  "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+  "weight": "PERWT22F"
+ },
+ "limitations": [
+  "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+  "Estimates are descriptive and show associations, not causal effects.",
+  "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+  "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+  "Dollar amounts are nominal dollars of the data year.",
+  "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+ ],
+ "plan": {
+  "by": null,
+  "compare": null,
+  "condition": null,
+  "domain": [],
+  "puf": "H243",
+  "question": "What were total health care expenditures in the U.S. in 2022?",
+  "stat": "total",
+  "subsample": "FULL",
+  "variable": "TOTEXP22",
+  "variables": [
+   "TOTEXP22"
+  ],
+  "weight": "PERWT22F",
+  "year": 2022,
+  "yy": "22"
+ },
+ "policy": {
+  "checks_passed": [
+   "BAD_REQUEST",
+   "CAUSAL_CLAIM",
+   "DESIGN_VARIABLE",
+   "GEO_BELOW_REGION",
+   "INDIVIDUAL_ADVICE",
+   "MISSING_IN_TOTAL",
+   "MIXED_SUBSAMPLES",
+   "NOT_NUMERIC",
+   "POOLED_YEARS",
+   "QUESTION_REQUIRED",
+   "RECORD_LEVEL",
+   "TOO_MANY_LEVELS",
+   "UNKNOWN_VARIABLE",
+   "UNSUPPORTED_STAT",
+   "UNSUPPORTED_YEAR",
+   "UNWEIGHTED",
+   "WRONG_WEIGHT"
+  ],
+  "disclosure_rule": {
+   "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+   "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+   "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+   "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+  },
+  "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+ },
+ "receipt_id": "f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a",
+ "receipt_version": 1,
+ "request": {
+  "question": "What were total health care expenditures in the U.S. in 2022?",
+  "stat": "total",
+  "variable": "TOTEXP{yy}",
+  "year": 2022
+ },
+ "results": [
+  {
+   "asterisk": false,
+   "ci95": [
+    2061866379426.095,
+    2444132774253.666
+   ],
+   "disclosure": {
+    "reasons": [],
+    "rse": 0.043283158354069894,
+    "status": "ok"
+   },
+   "label": "All",
+   "level": null,
+   "n": 21747,
+   "n_domain_before_missing": 21747,
+   "n_excluded_missing": 0,
+   "population_weighted": 333053242.837302,
+   "se": 97516937456.013,
+   "value": 2252999576839.8804,
+   "weighted_share_excluded": 0.0
+  }
+ ],
+ "software": {
+  "meps_est": "0.1.0",
+  "meps_guard": "0.1.2",
+  "python": "3.14.10"
+ }
+}

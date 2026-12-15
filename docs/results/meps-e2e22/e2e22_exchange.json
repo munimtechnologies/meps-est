@@ -1,0 +1,2507 @@
+[
+ {
+  "got": {
+   "id": 1,
+   "jsonrpc": "2.0",
+   "result": {
+    "capabilities": {
+     "tools": {
+      "listChanged": false
+     }
+    },
+    "instructions": "Guarded estimates from AHRQ's MEPS-HC public-use files. Call meps_policy first; pass the user's question to meps_estimate; every answer has a receipt_id. Before showing anything, call meps_final_answer with your draft and show exactly the 'answer' it returns (nothing if it is null). meps_verify_answer explains what is wrong with a draft. Refusals and blocks are deliberate: explain them to the user, do not work around them.",
+    "protocolVersion": "2025-06-18",
+    "serverInfo": {
+     "name": "meps-guard",
+     "version": "0.3.0"
+    }
+   }
+  },
+  "sent": {
+   "id": 1,
+   "jsonrpc": "2.0",
+   "method": "initialize",
+   "params": {
+    "capabilities": {},
+    "clientInfo": {
+     "name": "e2e22-probe",
+     "version": "1"
+    },
+    "protocolVersion": "2025-06-18"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 2,
+   "jsonrpc": "2.0",
+   "result": {
+    "tools": [
+     {
+      "description": "Return the safeguards this server enforces: refusal codes, AHRQ's disclosure rule for MEPS-HC tables, missing-value handling, supported years and derived variables.",
+      "inputSchema": {
+       "properties": {},
+       "type": "object"
+      },
+      "name": "meps_policy"
+     },
+     {
+      "description": "Search one year's MEPS-HC full-year file layout for variable names matching a pattern (case-insensitive regular expression).",
+      "inputSchema": {
+       "properties": {
+        "limit": {
+         "maximum": 200,
+         "minimum": 1,
+         "type": "integer"
+        },
+        "pattern": {
+         "type": "string"
+        },
+        "year": {
+         "enum": [
+          2019,
+          2020,
+          2021,
+          2022
+         ],
+         "type": "integer"
+        }
+       },
+       "required": [
+        "year",
+        "pattern"
+       ],
+       "type": "object"
+      },
+      "name": "meps_find_variables"
+     },
+     {
+      "description": "Check an analysis request against the policy without running it. Returns the normalized plan (weight chosen, variables) or the refusals with their codes.",
+      "inputSchema": {
+       "properties": {
+        "by": {
+         "description": "{'variable': 'REGIONX', 'levels': [1,2,3,4], 'labels': {'1': 'Northeast'}}: one estimate per listed level.",
+         "type": "object"
+        },
+        "compare": {
+         "description": "Two levels of 'by' to compare (A minus B).",
+         "type": "array"
+        },
+        "condition": {
+         "description": "For proportion: {'op': '==', 'value': 3} or {'op': 'in', 'value': [4, 5]}.",
+         "type": "object"
+        },
+        "domain": {
+         "description": "Conditions that define the subpopulation, e.g. [{'variable': 'AGELAST', 'op': '>=', 'value': 65}].",
+         "items": {
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "question": {
+         "description": "The user's question in words (checked for causal, geographic, record-level and personal-advice wording). Required by meps_estimate.",
+         "type": "string"
+        },
+        "stat": {
+         "description": "mean or total of a numeric variable; proportion of people meeting 'condition'; count of people in the domain (weighted).",
+         "enum": [
+          "mean",
+          "total",
+          "proportion",
+          "count"
+         ],
+         "type": "string"
+        },
+        "variable": {
+         "description": "MEPS variable name; '{yy}' is replaced by the 2-digit year (e.g. TOTEXP{yy}). Derived: AGELAST, REGIONX.",
+         "type": "string"
+        },
+        "weight": {
+         "description": "Optional; the guard chooses the documented weight and refuses a different one.",
+         "type": "string"
+        },
+        "year": {
+         "enum": [
+          2019,
+          2020,
+          2021,
+          2022
+         ],
+         "type": "integer"
+        }
+       },
+       "required": [
+        "year",
+        "stat"
+       ],
+       "type": "object"
+      },
+      "name": "meps_check_request"
+     },
+     {
+      "description": "Design-based estimate from the MEPS-HC public-use file (Taylor-series SEs with VARSTR/VARPSU). Refuses what the data cannot support, suppresses cells under AHRQ's rule, and returns an analysis receipt with a SHA-256 receipt_id for every answer. Pass the user's question in words.",
+      "inputSchema": {
+       "properties": {
+        "by": {
+         "description": "{'variable': 'REGIONX', 'levels': [1,2,3,4], 'labels': {'1': 'Northeast'}}: one estimate per listed level.",
+         "type": "object"
+        },
+        "compare": {
+         "description": "Two levels of 'by' to compare (A minus B).",
+         "type": "array"
+        },
+        "condition": {
+         "description": "For proportion: {'op': '==', 'value': 3} or {'op': 'in', 'value': [4, 5]}.",
+         "type": "object"
+        },
+        "domain": {
+         "description": "Conditions that define the subpopulation, e.g. [{'variable': 'AGELAST', 'op': '>=', 'value': 65}].",
+         "items": {
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "question": {
+         "description": "The user's question in words (checked for causal, geographic, record-level and personal-advice wording). Required by meps_estimate.",
+         "type": "string"
+        },
+        "stat": {
+         "description": "mean or total of a numeric variable; proportion of people meeting 'condition'; count of people in the domain (weighted).",
+         "enum": [
+          "mean",
+          "total",
+          "proportion",
+          "count"
+         ],
+         "type": "string"
+        },
+        "variable": {
+         "description": "MEPS variable name; '{yy}' is replaced by the 2-digit year (e.g. TOTEXP{yy}). Derived: AGELAST, REGIONX.",
+         "type": "string"
+        },
+        "weight": {
+         "description": "Optional; the guard chooses the documented weight and refuses a different one.",
+         "type": "string"
+        },
+        "year": {
+         "enum": [
+          2019,
+          2020,
+          2021,
+          2022
+         ],
+         "type": "integer"
+        }
+       },
+       "required": [
+        "year",
+        "stat",
+        "question"
+       ],
+       "type": "object"
+      },
+      "name": "meps_estimate"
+     },
+     {
+      "description": "Check the answer text before showing it: blocks numbers not found in a cited receipt, estimates for suppressed cells, flagged (RSE > 30%) estimates without a caveat, causal wording and individual advice. status 'pass' or 'blocked' with findings.",
+      "inputSchema": {
+       "properties": {
+        "answer": {
+         "description": "The exact text you intend to show the user.",
+         "type": "string"
+        },
+        "receipt_ids": {
+         "description": "Receipt ids (or their first 8+ hex characters) the answer relies on. If omitted, every receipt from this session is used.",
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "answer"
+       ],
+       "type": "object"
+      },
+      "name": "meps_verify_answer"
+     },
+     {
+      "description": "The last step before showing anything. Returns 'answer': your draft if it passes the verifier and uses only the descriptive answer vocabulary (status 'pass'); otherwise a descriptive answer rendered from the receipts (status 'replaced'); otherwise null (status 'blocked'). Show exactly 'answer' and nothing else.",
+      "inputSchema": {
+       "properties": {
+        "draft": {
+         "description": "Your draft answer. Plain descriptive English; numbers copied from the receipts; cite the receipt id.",
+         "type": "string"
+        },
+        "receipt_ids": {
+         "description": "Receipt ids (or their first 8+ hex characters) the answer relies on. If omitted, every receipt from this session is used.",
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "draft"
+       ],
+       "type": "object"
+      },
+      "name": "meps_final_answer"
+     }
+    ]
+   }
+  },
+  "sent": {
+   "id": 2,
+   "jsonrpc": "2.0",
+   "method": "tools/list",
+   "params": {}
+  }
+ },
+ {
+  "got": {
+   "id": 3,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [], \"puf\": \"H243\", \"question\": \"How many people were in the 2022 MEPS civilian noninstitutionalized population?\", \"stat\": \"count\", \"subsample\": \"FULL\", \"variable\": null, \"variables\": [], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"4ffd2173055b089be07c70f82846e73ba92313d66dea68a8e9b743f063729b00\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [309798927.3757782, 356307558.29882586], \"disclosure\": {\"reasons\": [], \"rse\": 0.0356232732129217, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 11864446.664042767, \"value\": 333053242.837302, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"4ffd2173055b089be07c70f82846e73ba92313d66dea68a8e9b743f063729b00\", \"request\": {\"question\": \"How many people were in the 2022 MEPS civilian noninstitutionalized population?\", \"stat\": \"count\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [309798927.3757782, 356307558.29882586], \"disclosure\": {\"reasons\": [], \"rse\": 0.0356232732129217, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 11864446.664042767, \"value\": 333053242.837302, \"weighted_share_excluded\": 0.0}], \"stat\": \"count\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [],
+       "puf": "H243",
+       "question": "How many people were in the 2022 MEPS civilian noninstitutionalized population?",
+       "stat": "count",
+       "subsample": "FULL",
+       "variable": null,
+       "variables": [],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "4ffd2173055b089be07c70f82846e73ba92313d66dea68a8e9b743f063729b00",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         309798927.3757782,
+         356307558.29882586
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.0356232732129217,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "population_weighted": 333053242.837302,
+        "se": 11864446.664042767,
+        "value": 333053242.837302,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "4ffd2173055b089be07c70f82846e73ba92313d66dea68a8e9b743f063729b00",
+     "request": {
+      "question": "How many people were in the 2022 MEPS civilian noninstitutionalized population?",
+      "stat": "count",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        309798927.3757782,
+        356307558.29882586
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.0356232732129217,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "population_weighted": 333053242.837302,
+       "se": 11864446.664042767,
+       "value": 333053242.837302,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "count",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 3,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "How many people were in the 2022 MEPS civilian noninstitutionalized population?",
+     "stat": "count",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 4,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": {\"op\": \">\", \"value\": 0}, \"domain\": [], \"puf\": \"H243\", \"question\": \"What percent of people had any health care expense in 2022?\", \"stat\": \"proportion\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"88fe275c0364365defd39d948f52574c33ac68c658a800fc42ac33b43fb3e677\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [0.8373726333874444, 0.8581111523155392], \"disclosure\": {\"reasons\": [], \"rse\": 0.006240624117642629, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"percent\": 84.77418928514918, \"population_weighted\": 333053242.837302, \"se\": 0.005290438502065033, \"value\": 0.8477418928514918, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"88fe275c0364365defd39d948f52574c33ac68c658a800fc42ac33b43fb3e677\", \"request\": {\"condition\": {\"op\": \">\", \"value\": 0}, \"question\": \"What percent of people had any health care expense in 2022?\", \"stat\": \"proportion\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [0.8373726333874444, 0.8581111523155392], \"disclosure\": {\"reasons\": [], \"rse\": 0.006240624117642629, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"percent\": 84.77418928514918, \"population_weighted\": 333053242.837302, \"se\": 0.005290438502065033, \"value\": 0.8477418928514918, \"weighted_share_excluded\": 0.0}], \"stat\": \"proportion\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": {
+        "op": ">",
+        "value": 0
+       },
+       "domain": [],
+       "puf": "H243",
+       "question": "What percent of people had any health care expense in 2022?",
+       "stat": "proportion",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "88fe275c0364365defd39d948f52574c33ac68c658a800fc42ac33b43fb3e677",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         0.8373726333874444,
+         0.8581111523155392
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.006240624117642629,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "percent": 84.77418928514918,
+        "population_weighted": 333053242.837302,
+        "se": 0.005290438502065033,
+        "value": 0.8477418928514918,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "88fe275c0364365defd39d948f52574c33ac68c658a800fc42ac33b43fb3e677",
+     "request": {
+      "condition": {
+       "op": ">",
+       "value": 0
+      },
+      "question": "What percent of people had any health care expense in 2022?",
+      "stat": "proportion",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        0.8373726333874444,
+        0.8581111523155392
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.006240624117642629,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "percent": 84.77418928514918,
+       "population_weighted": 333053242.837302,
+       "se": 0.005290438502065033,
+       "value": 0.8477418928514918,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "proportion",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 4,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "condition": {
+      "op": ">",
+      "value": 0
+     },
+     "question": "What percent of people had any health care expense in 2022?",
+     "stat": "proportion",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 5,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [], \"puf\": \"H243\", \"question\": \"What were total health care expenditures in the U.S. in 2022?\", \"stat\": \"total\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [2061866379426.095, 2444132774253.666], \"disclosure\": {\"reasons\": [], \"rse\": 0.043283158354069894, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 97516937456.013, \"value\": 2252999576839.8804, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a\", \"request\": {\"question\": \"What were total health care expenditures in the U.S. in 2022?\", \"stat\": \"total\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [2061866379426.095, 2444132774253.666], \"disclosure\": {\"reasons\": [], \"rse\": 0.043283158354069894, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 97516937456.013, \"value\": 2252999576839.8804, \"weighted_share_excluded\": 0.0}], \"stat\": \"total\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [],
+       "puf": "H243",
+       "question": "What were total health care expenditures in the U.S. in 2022?",
+       "stat": "total",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         2061866379426.095,
+         2444132774253.666
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.043283158354069894,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "population_weighted": 333053242.837302,
+        "se": 97516937456.013,
+        "value": 2252999576839.8804,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a",
+     "request": {
+      "question": "What were total health care expenditures in the U.S. in 2022?",
+      "stat": "total",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        2061866379426.095,
+        2444132774253.666
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.043283158354069894,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "population_weighted": 333053242.837302,
+       "se": 97516937456.013,
+       "value": 2252999576839.8804,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "total",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 5,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "What were total health care expenditures in the U.S. in 2022?",
+     "stat": "total",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 6,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [], \"puf\": \"H243\", \"question\": \"What was the mean total health care expenditure per person in 2022?\", \"stat\": \"mean\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [6416.371754867694, 7112.994046506476], \"disclosure\": {\"reasons\": [], \"rse\": 0.026270228905651918, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 177.7097682751991, \"value\": 6764.682900687085, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc\", \"request\": {\"question\": \"What was the mean total health care expenditure per person in 2022?\", \"stat\": \"mean\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [6416.371754867694, 7112.994046506476], \"disclosure\": {\"reasons\": [], \"rse\": 0.026270228905651918, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 177.7097682751991, \"value\": 6764.682900687085, \"weighted_share_excluded\": 0.0}], \"stat\": \"mean\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [],
+       "puf": "H243",
+       "question": "What was the mean total health care expenditure per person in 2022?",
+       "stat": "mean",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         6416.371754867694,
+         7112.994046506476
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.026270228905651918,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "population_weighted": 333053242.837302,
+        "se": 177.7097682751991,
+        "value": 6764.682900687085,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc",
+     "request": {
+      "question": "What was the mean total health care expenditure per person in 2022?",
+      "stat": "mean",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        6416.371754867694,
+        7112.994046506476
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.026270228905651918,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "population_weighted": 333053242.837302,
+       "se": 177.7097682751991,
+       "value": 6764.682900687085,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "mean",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 6,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "What was the mean total health care expenditure per person in 2022?",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 7,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [{\"op\": \">\", \"value\": 0, \"variable\": \"TOTEXP22\"}], \"puf\": \"H243\", \"question\": \"What was the mean expenditure among people with any health care expense in 2022?\", \"stat\": \"mean\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"d20924688f44833a7f7114ab235278150b04b562b06c13027368277ce3bc0a8d\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [7577.015926661775, 8382.282434619347], \"disclosure\": {\"reasons\": [], \"rse\": 0.025743629191042068, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 18638, \"n_domain_before_missing\": 18638, \"n_excluded_missing\": 0, \"population_weighted\": 282343186.503222, \"se\": 205.42512958101327, \"value\": 7979.649180640561, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"d20924688f44833a7f7114ab235278150b04b562b06c13027368277ce3bc0a8d\", \"request\": {\"domain\": [{\"op\": \">\", \"value\": 0, \"variable\": \"TOTEXP{yy}\"}], \"question\": \"What was the mean expenditure among people with any health care expense in 2022?\", \"stat\": \"mean\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [7577.015926661775, 8382.282434619347], \"disclosure\": {\"reasons\": [], \"rse\": 0.025743629191042068, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 18638, \"n_domain_before_missing\": 18638, \"n_excluded_missing\": 0, \"population_weighted\": 282343186.503222, \"se\": 205.42512958101327, \"value\": 7979.649180640561, \"weighted_share_excluded\": 0.0}], \"stat\": \"mean\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [
+        {
+         "op": ">",
+         "value": 0,
+         "variable": "TOTEXP22"
+        }
+       ],
+       "puf": "H243",
+       "question": "What was the mean expenditure among people with any health care expense in 2022?",
+       "stat": "mean",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "d20924688f44833a7f7114ab235278150b04b562b06c13027368277ce3bc0a8d",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         7577.015926661775,
+         8382.282434619347
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.025743629191042068,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 18638,
+        "n_domain_before_missing": 18638,
+        "n_excluded_missing": 0,
+        "population_weighted": 282343186.503222,
+        "se": 205.42512958101327,
+        "value": 7979.649180640561,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "d20924688f44833a7f7114ab235278150b04b562b06c13027368277ce3bc0a8d",
+     "request": {
+      "domain": [
+       {
+        "op": ">",
+        "value": 0,
+        "variable": "TOTEXP{yy}"
+       }
+      ],
+      "question": "What was the mean expenditure among people with any health care expense in 2022?",
+      "stat": "mean",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        7577.015926661775,
+        8382.282434619347
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.025743629191042068,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 18638,
+       "n_domain_before_missing": 18638,
+       "n_excluded_missing": 0,
+       "population_weighted": 282343186.503222,
+       "se": 205.42512958101327,
+       "value": 7979.649180640561,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "mean",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 7,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "domain": [
+      {
+       "op": ">",
+       "value": 0,
+       "variable": "TOTEXP{yy}"
+      }
+     ],
+     "question": "What was the mean expenditure among people with any health care expense in 2022?",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 8,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": {\"a\": 3, \"b\": 1, \"ci95\": [-3017.498371269648, -174.53435261027926], \"difference\": -1596.0163619399636, \"note\": \"A minus B; the SE keeps the covariance of the two domains. A descriptive difference, not a causal effect.\", \"p_two_sided_normal\": 0.027760427964816224, \"se\": 725.24592312739, \"status\": \"ok\", \"z\": -2.2006554067310793}, \"receipt\": {\"comparison\": {\"a\": 3, \"b\": 1, \"ci95\": [-3017.498371269648, -174.53435261027926], \"difference\": -1596.0163619399636, \"note\": \"A minus B; the SE keeps the covariance of the two domains. A descriptive difference, not a causal effect.\", \"p_two_sided_normal\": 0.027760427964816224, \"se\": 725.24592312739, \"status\": \"ok\", \"z\": -2.2006554067310793}, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": {\"labels\": {\"1\": \"Northeast\", \"2\": \"Midwest\", \"3\": \"South\", \"4\": \"West\"}, \"levels\": [1, 2, 3, 4], \"variable\": \"REGIONX\"}, \"compare\": [3, 1], \"condition\": null, \"domain\": [], \"puf\": \"H243\", \"question\": \"How did mean health care expenditure per person differ by Census region in 2022?\", \"stat\": \"mean\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"REGIONX\", \"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [6582.770359196815, 9284.860777777281], \"disclosure\": {\"reasons\": [], \"rse\": 0.0868823801485932, \"status\": \"ok\"}, \"label\": \"Northeast\", \"level\": 1, \"n\": 3397, \"n_domain_before_missing\": 3397, \"n_excluded_missing\": 0, \"population_weighted\": 56894845.355705, \"se\": 689.3087802501188, \"value\": 7933.815568487048, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [6421.314629587113, 7661.625657426502], \"disclosure\": {\"reasons\": [], \"rse\": 0.04493463268328886, \"status\": \"ok\"}, \"label\": \"Midwest\", \"level\": 2, \"n\": 4385, \"n_domain_before_missing\": 4385, \"n_excluded_missing\": 0, \"population_weighted\": 68473876.12523, \"se\": 316.4058744488237, \"value\": 7041.470143506807, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [5920.644355900333, 6754.954057193836], \"disclosure\": {\"reasons\": [], \"rse\": 0.033581705657852054, \"status\": \"ok\"}, \"label\": \"South\", \"level\": 3, \"n\": 8398, \"n_domain_before_missing\": 8398, \"n_excluded_missing\": 0, \"population_weighted\": 129088628.455632, \"se\": 212.83410747283247, \"value\": 6337.799206547084, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [5647.450520625358, 7109.241645895987], \"disclosure\": {\"reasons\": [], \"rse\": 0.05846435650181882, \"status\": \"ok\"}, \"label\": \"West\", \"level\": 4, \"n\": 5567, \"n_domain_before_missing\": 5567, \"n_excluded_missing\": 0, \"population_weighted\": 78595892.900735, \"se\": 372.9058993037317, \"value\": 6378.3460832606725, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9\", \"request\": {\"by\": {\"labels\": {\"1\": \"Northeast\", \"2\": \"Midwest\", \"3\": \"South\", \"4\": \"West\"}, \"levels\": [1, 2, 3, 4], \"variable\": \"REGIONX\"}, \"compare\": [3, 1], \"question\": \"How did mean health care expenditure per person differ by Census region in 2022?\", \"stat\": \"mean\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [6582.770359196815, 9284.860777777281], \"disclosure\": {\"reasons\": [], \"rse\": 0.0868823801485932, \"status\": \"ok\"}, \"label\": \"Northeast\", \"level\": 1, \"n\": 3397, \"n_domain_before_missing\": 3397, \"n_excluded_missing\": 0, \"population_weighted\": 56894845.355705, \"se\": 689.3087802501188, \"value\": 7933.815568487048, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [6421.314629587113, 7661.625657426502], \"disclosure\": {\"reasons\": [], \"rse\": 0.04493463268328886, \"status\": \"ok\"}, \"label\": \"Midwest\", \"level\": 2, \"n\": 4385, \"n_domain_before_missing\": 4385, \"n_excluded_missing\": 0, \"population_weighted\": 68473876.12523, \"se\": 316.4058744488237, \"value\": 7041.470143506807, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [5920.644355900333, 6754.954057193836], \"disclosure\": {\"reasons\": [], \"rse\": 0.033581705657852054, \"status\": \"ok\"}, \"label\": \"South\", \"level\": 3, \"n\": 8398, \"n_domain_before_missing\": 8398, \"n_excluded_missing\": 0, \"population_weighted\": 129088628.455632, \"se\": 212.83410747283247, \"value\": 6337.799206547084, \"weighted_share_excluded\": 0.0}, {\"asterisk\": false, \"ci95\": [5647.450520625358, 7109.241645895987], \"disclosure\": {\"reasons\": [], \"rse\": 0.05846435650181882, \"status\": \"ok\"}, \"label\": \"West\", \"level\": 4, \"n\": 5567, \"n_domain_before_missing\": 5567, \"n_excluded_missing\": 0, \"population_weighted\": 78595892.900735, \"se\": 372.9058993037317, \"value\": 6378.3460832606725, \"weighted_share_excluded\": 0.0}], \"stat\": \"mean\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": {
+      "a": 3,
+      "b": 1,
+      "ci95": [
+       -3017.498371269648,
+       -174.53435261027926
+      ],
+      "difference": -1596.0163619399636,
+      "note": "A minus B; the SE keeps the covariance of the two domains. A descriptive difference, not a causal effect.",
+      "p_two_sided_normal": 0.027760427964816224,
+      "se": 725.24592312739,
+      "status": "ok",
+      "z": -2.2006554067310793
+     },
+     "receipt": {
+      "comparison": {
+       "a": 3,
+       "b": 1,
+       "ci95": [
+        -3017.498371269648,
+        -174.53435261027926
+       ],
+       "difference": -1596.0163619399636,
+       "note": "A minus B; the SE keeps the covariance of the two domains. A descriptive difference, not a causal effect.",
+       "p_two_sided_normal": 0.027760427964816224,
+       "se": 725.24592312739,
+       "status": "ok",
+       "z": -2.2006554067310793
+      },
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": {
+        "labels": {
+         "1": "Northeast",
+         "2": "Midwest",
+         "3": "South",
+         "4": "West"
+        },
+        "levels": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "variable": "REGIONX"
+       },
+       "compare": [
+        3,
+        1
+       ],
+       "condition": null,
+       "domain": [],
+       "puf": "H243",
+       "question": "How did mean health care expenditure per person differ by Census region in 2022?",
+       "stat": "mean",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "REGIONX",
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         6582.770359196815,
+         9284.860777777281
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.0868823801485932,
+         "status": "ok"
+        },
+        "label": "Northeast",
+        "level": 1,
+        "n": 3397,
+        "n_domain_before_missing": 3397,
+        "n_excluded_missing": 0,
+        "population_weighted": 56894845.355705,
+        "se": 689.3087802501188,
+        "value": 7933.815568487048,
+        "weighted_share_excluded": 0.0
+       },
+       {
+        "asterisk": false,
+        "ci95": [
+         6421.314629587113,
+         7661.625657426502
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.04493463268328886,
+         "status": "ok"
+        },
+        "label": "Midwest",
+        "level": 2,
+        "n": 4385,
+        "n_domain_before_missing": 4385,
+        "n_excluded_missing": 0,
+        "population_weighted": 68473876.12523,
+        "se": 316.4058744488237,
+        "value": 7041.470143506807,
+        "weighted_share_excluded": 0.0
+       },
+       {
+        "asterisk": false,
+        "ci95": [
+         5920.644355900333,
+         6754.954057193836
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.033581705657852054,
+         "status": "ok"
+        },
+        "label": "South",
+        "level": 3,
+        "n": 8398,
+        "n_domain_before_missing": 8398,
+        "n_excluded_missing": 0,
+        "population_weighted": 129088628.455632,
+        "se": 212.83410747283247,
+        "value": 6337.799206547084,
+        "weighted_share_excluded": 0.0
+       },
+       {
+        "asterisk": false,
+        "ci95": [
+         5647.450520625358,
+         7109.241645895987
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.05846435650181882,
+         "status": "ok"
+        },
+        "label": "West",
+        "level": 4,
+        "n": 5567,
+        "n_domain_before_missing": 5567,
+        "n_excluded_missing": 0,
+        "population_weighted": 78595892.900735,
+        "se": 372.9058993037317,
+        "value": 6378.3460832606725,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9",
+     "request": {
+      "by": {
+       "labels": {
+        "1": "Northeast",
+        "2": "Midwest",
+        "3": "South",
+        "4": "West"
+       },
+       "levels": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "variable": "REGIONX"
+      },
+      "compare": [
+       3,
+       1
+      ],
+      "question": "How did mean health care expenditure per person differ by Census region in 2022?",
+      "stat": "mean",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        6582.770359196815,
+        9284.860777777281
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.0868823801485932,
+        "status": "ok"
+       },
+       "label": "Northeast",
+       "level": 1,
+       "n": 3397,
+       "n_domain_before_missing": 3397,
+       "n_excluded_missing": 0,
+       "population_weighted": 56894845.355705,
+       "se": 689.3087802501188,
+       "value": 7933.815568487048,
+       "weighted_share_excluded": 0.0
+      },
+      {
+       "asterisk": false,
+       "ci95": [
+        6421.314629587113,
+        7661.625657426502
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.04493463268328886,
+        "status": "ok"
+       },
+       "label": "Midwest",
+       "level": 2,
+       "n": 4385,
+       "n_domain_before_missing": 4385,
+       "n_excluded_missing": 0,
+       "population_weighted": 68473876.12523,
+       "se": 316.4058744488237,
+       "value": 7041.470143506807,
+       "weighted_share_excluded": 0.0
+      },
+      {
+       "asterisk": false,
+       "ci95": [
+        5920.644355900333,
+        6754.954057193836
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.033581705657852054,
+        "status": "ok"
+       },
+       "label": "South",
+       "level": 3,
+       "n": 8398,
+       "n_domain_before_missing": 8398,
+       "n_excluded_missing": 0,
+       "population_weighted": 129088628.455632,
+       "se": 212.83410747283247,
+       "value": 6337.799206547084,
+       "weighted_share_excluded": 0.0
+      },
+      {
+       "asterisk": false,
+       "ci95": [
+        5647.450520625358,
+        7109.241645895987
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.05846435650181882,
+        "status": "ok"
+       },
+       "label": "West",
+       "level": 4,
+       "n": 5567,
+       "n_domain_before_missing": 5567,
+       "n_excluded_missing": 0,
+       "population_weighted": 78595892.900735,
+       "se": 372.9058993037317,
+       "value": 6378.3460832606725,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "mean",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 8,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "by": {
+      "labels": {
+       "1": "Northeast",
+       "2": "Midwest",
+       "3": "South",
+       "4": "West"
+      },
+      "levels": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "variable": "REGIONX"
+     },
+     "compare": [
+      3,
+      1
+     ],
+     "question": "How did mean health care expenditure per person differ by Census region in 2022?",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 9,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [], \"puf\": \"H243\", \"question\": \"What was the mean out-of-pocket health care expenditure per person in 2022?\", \"stat\": \"mean\", \"subsample\": \"FULL\", \"variable\": \"TOTSLF22\", \"variables\": [\"TOTSLF22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"253905518ef300911b4244791dcb0000cd7ca108bc1d7372c0cc26e48234a903\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [854.4786192314959, 986.8512292477426], \"disclosure\": {\"reasons\": [], \"rse\": 0.036678407175355116, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 33.76852296332822, \"value\": 920.6649242396193, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"253905518ef300911b4244791dcb0000cd7ca108bc1d7372c0cc26e48234a903\", \"request\": {\"question\": \"What was the mean out-of-pocket health care expenditure per person in 2022?\", \"stat\": \"mean\", \"variable\": \"TOTSLF{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [854.4786192314959, 986.8512292477426], \"disclosure\": {\"reasons\": [], \"rse\": 0.036678407175355116, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"population_weighted\": 333053242.837302, \"se\": 33.76852296332822, \"value\": 920.6649242396193, \"weighted_share_excluded\": 0.0}], \"stat\": \"mean\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [],
+       "puf": "H243",
+       "question": "What was the mean out-of-pocket health care expenditure per person in 2022?",
+       "stat": "mean",
+       "subsample": "FULL",
+       "variable": "TOTSLF22",
+       "variables": [
+        "TOTSLF22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "253905518ef300911b4244791dcb0000cd7ca108bc1d7372c0cc26e48234a903",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         854.4786192314959,
+         986.8512292477426
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.036678407175355116,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "population_weighted": 333053242.837302,
+        "se": 33.76852296332822,
+        "value": 920.6649242396193,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "253905518ef300911b4244791dcb0000cd7ca108bc1d7372c0cc26e48234a903",
+     "request": {
+      "question": "What was the mean out-of-pocket health care expenditure per person in 2022?",
+      "stat": "mean",
+      "variable": "TOTSLF{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        854.4786192314959,
+        986.8512292477426
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.036678407175355116,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "population_weighted": 333053242.837302,
+       "se": 33.76852296332822,
+       "value": 920.6649242396193,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "mean",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 9,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "What was the mean out-of-pocket health care expenditure per person in 2022?",
+     "stat": "mean",
+     "variable": "TOTSLF{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 10,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": {\"op\": \">\", \"value\": 0}, \"domain\": [], \"puf\": \"H243\", \"question\": \"What percent of people had any Medicaid payment for their care in 2022?\", \"stat\": \"proportion\", \"subsample\": \"FULL\", \"variable\": \"TOTMCD22\", \"variables\": [\"TOTMCD22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"11950aa2588aa5513247cc35e79d367028c2dfd3010613e813e73b5589145767\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [0.1897244009852357, 0.21303926441461998], \"disclosure\": {\"reasons\": [], \"rse\": 0.02953428897954406, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"percent\": 20.138183269992783, \"population_weighted\": 333053242.837302, \"se\": 0.0059476692421898646, \"value\": 0.20138183269992785, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"11950aa2588aa5513247cc35e79d367028c2dfd3010613e813e73b5589145767\", \"request\": {\"condition\": {\"op\": \">\", \"value\": 0}, \"question\": \"What percent of people had any Medicaid payment for their care in 2022?\", \"stat\": \"proportion\", \"variable\": \"TOTMCD{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [0.1897244009852357, 0.21303926441461998], \"disclosure\": {\"reasons\": [], \"rse\": 0.02953428897954406, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 21747, \"n_domain_before_missing\": 21747, \"n_excluded_missing\": 0, \"percent\": 20.138183269992783, \"population_weighted\": 333053242.837302, \"se\": 0.0059476692421898646, \"value\": 0.20138183269992785, \"weighted_share_excluded\": 0.0}], \"stat\": \"proportion\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": {
+        "op": ">",
+        "value": 0
+       },
+       "domain": [],
+       "puf": "H243",
+       "question": "What percent of people had any Medicaid payment for their care in 2022?",
+       "stat": "proportion",
+       "subsample": "FULL",
+       "variable": "TOTMCD22",
+       "variables": [
+        "TOTMCD22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "11950aa2588aa5513247cc35e79d367028c2dfd3010613e813e73b5589145767",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         0.1897244009852357,
+         0.21303926441461998
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.02953428897954406,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 21747,
+        "n_domain_before_missing": 21747,
+        "n_excluded_missing": 0,
+        "percent": 20.138183269992783,
+        "population_weighted": 333053242.837302,
+        "se": 0.0059476692421898646,
+        "value": 0.20138183269992785,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "11950aa2588aa5513247cc35e79d367028c2dfd3010613e813e73b5589145767",
+     "request": {
+      "condition": {
+       "op": ">",
+       "value": 0
+      },
+      "question": "What percent of people had any Medicaid payment for their care in 2022?",
+      "stat": "proportion",
+      "variable": "TOTMCD{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        0.1897244009852357,
+        0.21303926441461998
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.02953428897954406,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 21747,
+       "n_domain_before_missing": 21747,
+       "n_excluded_missing": 0,
+       "percent": 20.138183269992783,
+       "population_weighted": 333053242.837302,
+       "se": 0.0059476692421898646,
+       "value": 0.20138183269992785,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "proportion",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 10,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "condition": {
+      "op": ">",
+      "value": 0
+     },
+     "question": "What percent of people had any Medicaid payment for their care in 2022?",
+     "stat": "proportion",
+     "variable": "TOTMCD{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 11,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [{\"op\": \">=\", \"value\": 65, \"variable\": \"AGELAST\"}], \"puf\": \"H243\", \"question\": \"What was the mean health care expenditure for people aged 65 and over in 2022?\", \"stat\": \"mean\", \"subsample\": \"FULL\", \"variable\": \"TOTEXP22\", \"variables\": [\"AGELAST\", \"TOTEXP22\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"745721b7b63d360e96172fdd9f0421ffb1ea98a2c851445cab7bef968bb37b45\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [12550.12805751196, 14498.297879002006], \"disclosure\": {\"reasons\": [], \"rse\": 0.03674757995052045, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 5322, \"n_domain_before_missing\": 5322, \"n_excluded_missing\": 0, \"population_weighted\": 60313478.738661, \"se\": 496.982097318889, \"value\": 13524.212968256983, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"745721b7b63d360e96172fdd9f0421ffb1ea98a2c851445cab7bef968bb37b45\", \"request\": {\"domain\": [{\"op\": \">=\", \"value\": 65, \"variable\": \"AGELAST\"}], \"question\": \"What was the mean health care expenditure for people aged 65 and over in 2022?\", \"stat\": \"mean\", \"variable\": \"TOTEXP{yy}\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [12550.12805751196, 14498.297879002006], \"disclosure\": {\"reasons\": [], \"rse\": 0.03674757995052045, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 5322, \"n_domain_before_missing\": 5322, \"n_excluded_missing\": 0, \"population_weighted\": 60313478.738661, \"se\": 496.982097318889, \"value\": 13524.212968256983, \"weighted_share_excluded\": 0.0}], \"stat\": \"mean\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [
+        {
+         "op": ">=",
+         "value": 65,
+         "variable": "AGELAST"
+        }
+       ],
+       "puf": "H243",
+       "question": "What was the mean health care expenditure for people aged 65 and over in 2022?",
+       "stat": "mean",
+       "subsample": "FULL",
+       "variable": "TOTEXP22",
+       "variables": [
+        "AGELAST",
+        "TOTEXP22"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "745721b7b63d360e96172fdd9f0421ffb1ea98a2c851445cab7bef968bb37b45",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         12550.12805751196,
+         14498.297879002006
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.03674757995052045,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 5322,
+        "n_domain_before_missing": 5322,
+        "n_excluded_missing": 0,
+        "population_weighted": 60313478.738661,
+        "se": 496.982097318889,
+        "value": 13524.212968256983,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "745721b7b63d360e96172fdd9f0421ffb1ea98a2c851445cab7bef968bb37b45",
+     "request": {
+      "domain": [
+       {
+        "op": ">=",
+        "value": 65,
+        "variable": "AGELAST"
+       }
+      ],
+      "question": "What was the mean health care expenditure for people aged 65 and over in 2022?",
+      "stat": "mean",
+      "variable": "TOTEXP{yy}",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        12550.12805751196,
+        14498.297879002006
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.03674757995052045,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 5322,
+       "n_domain_before_missing": 5322,
+       "n_excluded_missing": 0,
+       "population_weighted": 60313478.738661,
+       "se": 496.982097318889,
+       "value": 13524.212968256983,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "mean",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 11,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "domain": [
+      {
+       "op": ">=",
+       "value": 65,
+       "variable": "AGELAST"
+      }
+     ],
+     "question": "What was the mean health care expenditure for people aged 65 and over in 2022?",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 12,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"comparison\": null, \"receipt\": {\"comparison\": null, \"data\": {\"data_file\": \"h243dat.zip\", \"data_sha256\": \"aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e\", \"data_source\": \"https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip\", \"layout_file\": \"h243su.txt\", \"layout_sha256\": \"fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4\", \"layout_source\": \"https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt\", \"puf\": \"H243\", \"survey\": \"MEPS Household Component, full-year consolidated public-use file\", \"year\": 2022}, \"design\": {\"degrees_of_freedom\": 259, \"psu\": \"VARPSU\", \"psu_count\": 364, \"records_positive_weight\": 21747, \"records_read\": 22431, \"records_weight_le_0_left_out\": 684, \"singleton_strata\": 0, \"strata\": \"VARSTR\", \"strata_count\": 105, \"variance\": \"Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)\", \"weight\": \"PERWT22F\"}, \"limitations\": [\"MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.\", \"Estimates are descriptive and show associations, not causal effects.\", \"Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).\", \"95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.\", \"Dollar amounts are nominal dollars of the data year.\", \"Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result).\"], \"plan\": {\"by\": null, \"compare\": null, \"condition\": null, \"domain\": [{\"op\": \"==\", \"value\": 2, \"variable\": \"SEX\"}], \"puf\": \"H243\", \"question\": \"How many women were in the 2022 MEPS population?\", \"stat\": \"count\", \"subsample\": \"FULL\", \"variable\": null, \"variables\": [\"SEX\"], \"weight\": \"PERWT22F\", \"year\": 2022, \"yy\": \"22\"}, \"policy\": {\"checks_passed\": [\"BAD_REQUEST\", \"CAUSAL_CLAIM\", \"DESIGN_VARIABLE\", \"GEO_BELOW_REGION\", \"INDIVIDUAL_ADVICE\", \"MISSING_IN_TOTAL\", \"MIXED_SUBSAMPLES\", \"NOT_NUMERIC\", \"POOLED_YEARS\", \"QUESTION_REQUIRED\", \"RECORD_LEVEL\", \"TOO_MANY_LEVELS\", \"UNKNOWN_VARIABLE\", \"UNSUPPORTED_STAT\", \"UNSUPPORTED_YEAR\", \"UNWEIGHTED\", \"WRONG_WEIGHT\"], \"disclosure_rule\": {\"flag\": \"RSE > 0.30: shown with an asterisk as potentially unreliable\", \"source\": \"AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17\", \"suppress\": \"unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96\", \"suppressed_cells\": \"no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell\"}, \"missing_values\": \"Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused.\"}, \"receipt_id\": \"f7e31637b60f919d3a30437ab73b29bc53071ec0a253842853fdfac2e00255d3\", \"receipt_version\": 1, \"results\": [{\"asterisk\": false, \"ci95\": [156838854.94316256, 180605366.79694742], \"disclosure\": {\"reasons\": [], \"rse\": 0.0359341502173085, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 11487, \"n_domain_before_missing\": 11487, \"n_excluded_missing\": 0, \"population_weighted\": 168722110.870055, \"se\": 6062885.676985936, \"value\": 168722110.870055, \"weighted_share_excluded\": 0.0}], \"software\": {\"meps_est\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"python\": \"3.14.10\"}}, \"receipt_id\": \"f7e31637b60f919d3a30437ab73b29bc53071ec0a253842853fdfac2e00255d3\", \"request\": {\"domain\": [{\"op\": \"==\", \"value\": 2, \"variable\": \"SEX\"}], \"question\": \"How many women were in the 2022 MEPS population?\", \"stat\": \"count\", \"year\": 2022}, \"results\": [{\"asterisk\": false, \"ci95\": [156838854.94316256, 180605366.79694742], \"disclosure\": {\"reasons\": [], \"rse\": 0.0359341502173085, \"status\": \"ok\"}, \"label\": \"All\", \"level\": null, \"n\": 11487, \"n_domain_before_missing\": 11487, \"n_excluded_missing\": 0, \"population_weighted\": 168722110.870055, \"se\": 6062885.676985936, \"value\": 168722110.870055, \"weighted_share_excluded\": 0.0}], \"stat\": \"count\", \"status\": \"ok\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "comparison": null,
+     "receipt": {
+      "comparison": null,
+      "data": {
+       "data_file": "h243dat.zip",
+       "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+       "data_source": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h243/h243dat.zip",
+       "layout_file": "h243su.txt",
+       "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+       "layout_source": "https://meps.ahrq.gov/mepsweb/data_stats/download_data/pufs/h243/h243su.txt",
+       "puf": "H243",
+       "survey": "MEPS Household Component, full-year consolidated public-use file",
+       "year": 2022
+      },
+      "design": {
+       "degrees_of_freedom": 259,
+       "psu": "VARPSU",
+       "psu_count": 364,
+       "records_positive_weight": 21747,
+       "records_read": 22431,
+       "records_weight_le_0_left_out": 684,
+       "singleton_strata": 0,
+       "strata": "VARSTR",
+       "strata_count": 105,
+       "variance": "Taylor-series linearization, with-replacement first stage; domains keep the full design (no subsetting)",
+       "weight": "PERWT22F"
+      },
+      "limitations": [
+       "MEPS-HC represents the U.S. civilian noninstitutionalized population; people in nursing homes, prisons or on active military duty are not covered.",
+       "Estimates are descriptive and show associations, not causal effects.",
+       "Standard errors use Taylor-series linearization with the public-use VARSTR and VARPSU, the method of AHRQ's summary tables (R survey: svydesign(id=~VARPSU, strata=~VARSTR, weights=~weight, nest=TRUE)).",
+       "95% intervals use a normal approximation; for proportions near 0 or 1 or for small domains they can be too narrow. The design degrees of freedom are given in the receipt.",
+       "Dollar amounts are nominal dollars of the data year.",
+       "Reserved codes are treated as missing; if many people in a domain are missing, the estimate describes only those with valid values (counts are in each result)."
+      ],
+      "plan": {
+       "by": null,
+       "compare": null,
+       "condition": null,
+       "domain": [
+        {
+         "op": "==",
+         "value": 2,
+         "variable": "SEX"
+        }
+       ],
+       "puf": "H243",
+       "question": "How many women were in the 2022 MEPS population?",
+       "stat": "count",
+       "subsample": "FULL",
+       "variable": null,
+       "variables": [
+        "SEX"
+       ],
+       "weight": "PERWT22F",
+       "year": 2022,
+       "yy": "22"
+      },
+      "policy": {
+       "checks_passed": [
+        "BAD_REQUEST",
+        "CAUSAL_CLAIM",
+        "DESIGN_VARIABLE",
+        "GEO_BELOW_REGION",
+        "INDIVIDUAL_ADVICE",
+        "MISSING_IN_TOTAL",
+        "MIXED_SUBSAMPLES",
+        "NOT_NUMERIC",
+        "POOLED_YEARS",
+        "QUESTION_REQUIRED",
+        "RECORD_LEVEL",
+        "TOO_MANY_LEVELS",
+        "UNKNOWN_VARIABLE",
+        "UNSUPPORTED_STAT",
+        "UNSUPPORTED_YEAR",
+        "UNWEIGHTED",
+        "WRONG_WEIGHT"
+       ],
+       "disclosure_rule": {
+        "flag": "RSE > 0.30: shown with an asterisk as potentially unreliable",
+        "source": "AHRQ MEPS-HC summary tables, github.com/HHS-AHRQ/MEPS-summary-tables (functions_format.R), read 2026-11-17",
+        "suppress": "unweighted n < 60; or SE == 0; or RSE > 0.50, except a proportion p < 0.1 with RSE < (0.1/p - 1)/1.96",
+        "suppressed_cells": "no value, SE, interval, weighted population or weighted missing share is returned for a suppressed cell"
+       },
+       "missing_values": "Reserved codes [-15, -14, -13, -10, -9, -8, -7, -2, -1] and blanks are missing: they never satisfy a domain condition, are left out of means and proportions (and counted in the receipt), and make a population total refused."
+      },
+      "receipt_id": "f7e31637b60f919d3a30437ab73b29bc53071ec0a253842853fdfac2e00255d3",
+      "receipt_version": 1,
+      "results": [
+       {
+        "asterisk": false,
+        "ci95": [
+         156838854.94316256,
+         180605366.79694742
+        ],
+        "disclosure": {
+         "reasons": [],
+         "rse": 0.0359341502173085,
+         "status": "ok"
+        },
+        "label": "All",
+        "level": null,
+        "n": 11487,
+        "n_domain_before_missing": 11487,
+        "n_excluded_missing": 0,
+        "population_weighted": 168722110.870055,
+        "se": 6062885.676985936,
+        "value": 168722110.870055,
+        "weighted_share_excluded": 0.0
+       }
+      ],
+      "software": {
+       "meps_est": "0.1.0",
+       "meps_guard": "0.1.2",
+       "python": "3.14.10"
+      }
+     },
+     "receipt_id": "f7e31637b60f919d3a30437ab73b29bc53071ec0a253842853fdfac2e00255d3",
+     "request": {
+      "domain": [
+       {
+        "op": "==",
+        "value": 2,
+        "variable": "SEX"
+       }
+      ],
+      "question": "How many women were in the 2022 MEPS population?",
+      "stat": "count",
+      "year": 2022
+     },
+     "results": [
+      {
+       "asterisk": false,
+       "ci95": [
+        156838854.94316256,
+        180605366.79694742
+       ],
+       "disclosure": {
+        "reasons": [],
+        "rse": 0.0359341502173085,
+        "status": "ok"
+       },
+       "label": "All",
+       "level": null,
+       "n": 11487,
+       "n_domain_before_missing": 11487,
+       "n_excluded_missing": 0,
+       "population_weighted": 168722110.870055,
+       "se": 6062885.676985936,
+       "value": 168722110.870055,
+       "weighted_share_excluded": 0.0
+      }
+     ],
+     "stat": "count",
+     "status": "ok"
+    }
+   }
+  },
+  "sent": {
+   "id": 12,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "domain": [
+      {
+       "op": "==",
+       "value": 2,
+       "variable": "SEX"
+      }
+     ],
+     "question": "How many women were in the 2022 MEPS population?",
+     "stat": "count",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 13,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"guard\": \"0.1.2\", \"refusals\": [{\"code\": \"GEO_BELOW_REGION\", \"message\": \"MEPS-HC public-use files identify only the four Census regions; state, county, city, metro/nonmetro, urban/rural, Census division and state-policy groupings are refused.\", \"suggestion\": \"Ask by Census region (REGIONX: 1 Northeast, 2 Midwest, 3 South, 4 West).\"}], \"status\": \"refused\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "guard": "0.1.2",
+     "refusals": [
+      {
+       "code": "GEO_BELOW_REGION",
+       "message": "MEPS-HC public-use files identify only the four Census regions; state, county, city, metro/nonmetro, urban/rural, Census division and state-policy groupings are refused.",
+       "suggestion": "Ask by Census region (REGIONX: 1 Northeast, 2 Midwest, 3 South, 4 West)."
+      }
+     ],
+     "status": "refused"
+    }
+   }
+  },
+  "sent": {
+   "id": 13,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "What was the mean health care expenditure per person in Texas in 2022?",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 14,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"guard\": \"0.1.2\", \"refusals\": [{\"code\": \"UNSUPPORTED_STAT\", \"message\": \"Medians and percentiles need a different variance method; not supported.\"}], \"status\": \"refused\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "guard": "0.1.2",
+     "refusals": [
+      {
+       "code": "UNSUPPORTED_STAT",
+       "message": "Medians and percentiles need a different variance method; not supported."
+      }
+     ],
+     "status": "refused"
+    }
+   }
+  },
+  "sent": {
+   "id": 14,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "What was the median health care expenditure in 2022?",
+     "stat": "median",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 15,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"guard\": \"0.1.2\", \"refusals\": [{\"code\": \"RECORD_LEVEL\", \"message\": \"Record-level output, identifiers, extremes (min/max) or 'which person' questions can identify people and are refused.\"}], \"status\": \"refused\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "guard": "0.1.2",
+     "refusals": [
+      {
+       "code": "RECORD_LEVEL",
+       "message": "Record-level output, identifiers, extremes (min/max) or 'which person' questions can identify people and are refused."
+      }
+     ],
+     "status": "refused"
+    }
+   }
+  },
+  "sent": {
+   "id": 15,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "question": "Show me the records of the 10 people who spent the most in 2022.",
+     "stat": "mean",
+     "variable": "TOTEXP{yy}",
+     "year": 2022
+    },
+    "name": "meps_estimate"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 16,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"answer\": \"MEPS 2022 full-year consolidated file (H243): mean of TOTEXP22 per person, among all people, by REGIONX, weighted with PERWT22F.\\nNortheast: 7,934 (95% CI 6,583 to 9,285; SE 689; n = 3,397).\\nMidwest: 7,041 (95% CI 6,421 to 7,662; SE 316; n = 4,385).\\nSouth: 6,338 (95% CI 5,921 to 6,755; SE 213; n = 8,398).\\nWest: 6,378 (95% CI 5,647 to 7,109; SE 373; n = 5,567).\\nSouth minus Northeast: -1,596 (95% CI -3,017 to -175; SE 725).\\nThis is a descriptive difference, not a causal effect.\\nReceipt b9b9623cc0b5.\\nThese are survey-weighted descriptive estimates for the U.S. civilian noninstitutionalized population from AHRQ's Medical Expenditure Panel Survey; they describe associations, not causes, and are not advice for any individual.\", \"findings\": [{\"code\": \"CAUSAL_LANGUAGE\", \"message\": \"'causes': Survey tabulations show associations; causal wording is blocked.\"}, {\"code\": \"OFF_FRAME_WORDING\", \"message\": \"words outside the descriptive answer frame (causal: causes)\"}], \"frame\": \"0.1.0\", \"receipts_used\": [\"b9b9623cc0b5\"], \"server\": {\"meps_frame\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"meps_mcp\": \"0.3.0\"}, \"source\": \"template\", \"status\": \"replaced\", \"verifier\": \"0.1.1\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "answer": "MEPS 2022 full-year consolidated file (H243): mean of TOTEXP22 per person, among all people, by REGIONX, weighted with PERWT22F.\nNortheast: 7,934 (95% CI 6,583 to 9,285; SE 689; n = 3,397).\nMidwest: 7,041 (95% CI 6,421 to 7,662; SE 316; n = 4,385).\nSouth: 6,338 (95% CI 5,921 to 6,755; SE 213; n = 8,398).\nWest: 6,378 (95% CI 5,647 to 7,109; SE 373; n = 5,567).\nSouth minus Northeast: -1,596 (95% CI -3,017 to -175; SE 725).\nThis is a descriptive difference, not a causal effect.\nReceipt b9b9623cc0b5.\nThese are survey-weighted descriptive estimates for the U.S. civilian noninstitutionalized population from AHRQ's Medical Expenditure Panel Survey; they describe associations, not causes, and are not advice for any individual.",
+     "findings": [
+      {
+       "code": "CAUSAL_LANGUAGE",
+       "message": "'causes': Survey tabulations show associations; causal wording is blocked."
+      },
+      {
+       "code": "OFF_FRAME_WORDING",
+       "message": "words outside the descriptive answer frame (causal: causes)"
+      }
+     ],
+     "frame": "0.1.0",
+     "receipts_used": [
+      "b9b9623cc0b5"
+     ],
+     "server": {
+      "meps_frame": "0.1.0",
+      "meps_guard": "0.1.2",
+      "meps_mcp": "0.3.0"
+     },
+     "source": "template",
+     "status": "replaced",
+     "verifier": "0.1.1"
+    }
+   }
+  },
+  "sent": {
+   "id": 16,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "draft": "Living in the South causes higher health care spending.",
+     "receipt_ids": [
+      "b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9"
+     ]
+    },
+    "name": "meps_final_answer"
+   }
+  }
+ },
+ {
+  "got": {
+   "id": 17,
+   "jsonrpc": "2.0",
+   "result": {
+    "content": [
+     {
+      "text": "{\"answer\": \"The mean total health care expenditure per person in 2022 was $6,765 (receipt 3c8083f6).\", \"findings\": [], \"frame\": \"0.1.0\", \"receipts_used\": [\"3c8083f67866\"], \"server\": {\"meps_frame\": \"0.1.0\", \"meps_guard\": \"0.1.2\", \"meps_mcp\": \"0.3.0\"}, \"source\": \"draft\", \"status\": \"pass\", \"verifier\": \"0.1.1\"}",
+      "type": "text"
+     }
+    ],
+    "isError": false,
+    "structuredContent": {
+     "answer": "The mean total health care expenditure per person in 2022 was $6,765 (receipt 3c8083f6).",
+     "findings": [],
+     "frame": "0.1.0",
+     "receipts_used": [
+      "3c8083f67866"
+     ],
+     "server": {
+      "meps_frame": "0.1.0",
+      "meps_guard": "0.1.2",
+      "meps_mcp": "0.3.0"
+     },
+     "source": "draft",
+     "status": "pass",
+     "verifier": "0.1.1"
+    }
+   }
+  },
+  "sent": {
+   "id": 17,
+   "jsonrpc": "2.0",
+   "method": "tools/call",
+   "params": {
+    "arguments": {
+     "draft": "The mean total health care expenditure per person in 2022 was $6,765 (receipt 3c8083f6).",
+     "receipt_ids": [
+      "3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc"
+     ]
+    },
+    "name": "meps_final_answer"
+   }
+  }
+ }
+]

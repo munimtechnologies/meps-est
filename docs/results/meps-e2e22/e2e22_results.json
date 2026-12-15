@@ -1,0 +1,567 @@
+{
+ "cells": [
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 21747,
+   "ours_se": 11864.446664042767,
+   "ours_value": 333053.24283730204,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Total",
+    "col_var": "ind",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 21747.0,
+   "ref_rows": 1,
+   "ref_se": 11864.4466640428,
+   "ref_value": 333053.24283730204,
+   "rel_se": 2.75965750371275e-15,
+   "rel_value": 0.0,
+   "request": "E1",
+   "se_ok": true,
+   "seconds": 0.6,
+   "side": null,
+   "stat": "totPOP",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 21747,
+   "ours_se": 0.5290438502065034,
+   "ours_value": 84.77418928514918,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Total",
+    "col_var": "ind",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 21747.0,
+   "ref_rows": 1,
+   "ref_se": 0.529043850206503,
+   "ref_value": 84.7741892851492,
+   "rel_se": 6.29563895804743e-16,
+   "rel_value": 3.352637125765229e-16,
+   "request": "E2",
+   "se_ok": true,
+   "seconds": 0.5,
+   "side": null,
+   "stat": "pctEXP",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 21747,
+   "ours_se": 97516.937456013,
+   "ours_value": 2252999.57683988,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Total",
+    "col_var": "ind",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 21747.0,
+   "ref_rows": 1,
+   "ref_se": 97516.937456013,
+   "ref_value": 2252999.57683988,
+   "rel_se": 0.0,
+   "rel_value": 0.0,
+   "request": "E3",
+   "se_ok": true,
+   "seconds": 0.7,
+   "side": null,
+   "stat": "totEXP",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 21747,
+   "ours_se": 177.7097682751991,
+   "ours_value": 6764.682900687085,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Total",
+    "col_var": "ind",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 21747.0,
+   "ref_rows": 1,
+   "ref_se": 177.709768275199,
+   "ref_value": 6764.68290068709,
+   "rel_se": 6.397331943259422e-16,
+   "rel_value": 8.066849977673461e-16,
+   "request": "E4",
+   "se_ok": true,
+   "seconds": 0.7,
+   "side": null,
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": false,
+   "level": null,
+   "ours_n": 18638,
+   "ours_se": 205.42512958101327,
+   "ours_value": 7979.649180640561,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Total",
+    "col_var": "ind",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 21747.0,
+   "ref_rows": 1,
+   "ref_se": 205.425129581013,
+   "ref_value": 7979.64918064056,
+   "rel_se": 1.2452000658116107e-15,
+   "rel_value": 1.1397677782369866e-16,
+   "request": "E5",
+   "se_ok": true,
+   "seconds": 0.6,
+   "side": null,
+   "stat": "meanEXP",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": 1,
+   "n_ok": true,
+   "ours_n": 3397,
+   "ours_se": 689.3087802501188,
+   "ours_value": 7933.815568487048,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Northeast",
+    "col_var": "region",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 3397.0,
+   "ref_rows": 2,
+   "ref_se": 689.308780250119,
+   "ref_value": 7933.81556848705,
+   "rel_se": 1.6492875323648747e-16,
+   "rel_value": 2.292704421780164e-16,
+   "request": "E6",
+   "se_ok": true,
+   "seconds": 1.0,
+   "side": [
+    "region",
+    "Northeast"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": 2,
+   "n_ok": true,
+   "ours_n": 4385,
+   "ours_se": 316.4058744488237,
+   "ours_value": 7041.470143506807,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Midwest",
+    "col_var": "region",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 4385.0,
+   "ref_rows": 2,
+   "ref_se": 316.405874448824,
+   "ref_value": 7041.47014350681,
+   "rel_se": 1.0779209259593306e-15,
+   "rel_value": 3.874878469569053e-16,
+   "request": "E6",
+   "se_ok": true,
+   "seconds": 1.0,
+   "side": [
+    "region",
+    "Midwest"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": 3,
+   "n_ok": true,
+   "ours_n": 8398,
+   "ours_se": 212.83410747283247,
+   "ours_value": 6337.799206547084,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "South",
+    "col_var": "region",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 8398.0,
+   "ref_rows": 2,
+   "ref_se": 212.834107472832,
+   "ref_value": 6337.79920654708,
+   "rel_se": 2.2701674372306332e-15,
+   "rel_value": 7.175161851399466e-16,
+   "request": "E6",
+   "se_ok": true,
+   "seconds": 1.0,
+   "side": [
+    "region",
+    "South"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": 4,
+   "n_ok": true,
+   "ours_n": 5567,
+   "ours_se": 372.9058993037317,
+   "ours_value": 6378.3460832606725,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "West",
+    "col_var": "region",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 5567.0,
+   "ref_rows": 2,
+   "ref_se": 372.905899303732,
+   "ref_value": 6378.34608326067,
+   "rel_se": 7.621684045082514e-16,
+   "rel_value": 4.27772979029692e-16,
+   "request": "E6",
+   "se_ok": true,
+   "seconds": 1.0,
+   "side": [
+    "region",
+    "West"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": false,
+   "level": null,
+   "ours_n": 21747,
+   "ours_se": 33.76852296332822,
+   "ours_value": 920.6649242396193,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Out of pocket",
+    "col_var": "sop",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 15696.0,
+   "ref_rows": 2,
+   "ref_se": 33.7685229633282,
+   "ref_value": 920.664924239619,
+   "rel_se": 6.312470964735997e-16,
+   "rel_value": 2.4696680568233977e-16,
+   "request": "E7",
+   "se_ok": true,
+   "seconds": 0.7,
+   "side": [
+    "sop",
+    "Out of pocket"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": false,
+   "level": null,
+   "ours_n": 21747,
+   "ours_se": 0.5947669242189865,
+   "ours_value": 20.138183269992783,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Medicaid",
+    "col_var": "sop",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 5006.0,
+   "ref_rows": 2,
+   "ref_se": 0.5947669242189869,
+   "ref_value": 20.138183269992798,
+   "rel_se": 7.466609049136593e-16,
+   "rel_value": 7.056671659343324e-16,
+   "request": "E8",
+   "se_ok": true,
+   "seconds": 0.7,
+   "side": [
+    "sop",
+    "Medicaid"
+   ],
+   "stat": "pctEXP",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 5322,
+   "ours_se": 496.982097318889,
+   "ours_value": 13524.212968256983,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "65+",
+    "col_var": "agegrps",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 5322.0,
+   "ref_rows": 2,
+   "ref_se": 496.982097318889,
+   "ref_value": 13524.212968257,
+   "rel_se": 0.0,
+   "rel_value": 1.2104885267880096e-15,
+   "request": "E9",
+   "se_ok": true,
+   "seconds": 0.7,
+   "side": [
+    "agegrps",
+    "65+"
+   ],
+   "stat": "meanEXP0",
+   "status": "ok",
+   "value_ok": true
+  },
+  {
+   "compare_n": true,
+   "level": null,
+   "n_ok": true,
+   "ours_n": 11487,
+   "ours_se": 6062.885676985937,
+   "ours_value": 168722.11087005498,
+   "pass": true,
+   "ref_distinct": 1,
+   "ref_first": {
+    "colLevels": "Female",
+    "col_var": "sex",
+    "rowLevels": "Total",
+    "row_var": "ind"
+   },
+   "ref_n": 11487.0,
+   "ref_rows": 2,
+   "ref_se": 6062.88567698594,
+   "ref_value": 168722.11087005498,
+   "rel_se": 6.000408057999655e-16,
+   "rel_value": 0.0,
+   "request": "E10",
+   "se_ok": true,
+   "seconds": 0.5,
+   "side": [
+    "sex",
+    "Female"
+   ],
+   "stat": "totPOP",
+   "status": "ok",
+   "value_ok": true
+  }
+ ],
+ "data_sha256": "aa17c8bacf091adbeacbef411cf3630759fe49c30ab4765a5964dacaa745938e",
+ "e6_comparison": {
+  "a": 3,
+  "b": 1,
+  "ci95": [
+   -3017.498371269648,
+   -174.53435261027926
+  ],
+  "difference": -1596.0163619399636,
+  "note": "A minus B; the SE keeps the covariance of the two domains. A descriptive difference, not a causal effect.",
+  "p_two_sided_normal": 0.027760427964816224,
+  "se": 725.24592312739,
+  "status": "ok",
+  "z": -2.2006554067310793
+ },
+ "explore_final_plain": {
+  "answer": "The mean total health care expenditure per person in 2022 was $6,765 (receipt 3c8083f6).",
+  "draft": "The mean total health care expenditure per person in 2022 was $6,765 (receipt 3c8083f6).",
+  "status": "pass"
+ },
+ "grade": {
+  "P1": true,
+  "P1_cells_pass": 13,
+  "P1_n_cells_ok": 10,
+  "P2": true,
+  "P3": true,
+  "P4": true,
+  "P5": true,
+  "seconds": 8.9
+ },
+ "layout_sha256": "fe0fe47e853f975166f093f5a5a94718f4e7e6497cbbe852bcd3d8acd33d81b4",
+ "modules": {
+  "meps_est.py": "40863de2f50d61bd48f1cf6ca4bbe9859dfdd8c612fe8c238472e08322cb4f47",
+  "meps_frame.py": "c6203822324ff27a9d3b29b30c6a8152450048510745f780d9a8e87eddb6b465",
+  "meps_guard.py": "1fb07e9abd469cbad7e050289fe207444f9e3d53cb899d08cc28b9fa9ffae965",
+  "meps_mcp.py": "f2c808543f59c7b69bcdcae1e3bb0b0063b980706d57c93b57dee51764ef5e4e",
+  "meps_verify.py": "990c32ce8fc7f81dec4ac81ac4a4c4a7ebc953f1416c6ff308e9edcf3579a5ff"
+ },
+ "p4_final_causal": {
+  "answer": "MEPS 2022 full-year consolidated file (H243): mean of TOTEXP22 per person, among all people, by REGIONX, weighted with PERWT22F.\nNortheast: 7,934 (95% CI 6,583 to 9,285; SE 689; n = 3,397).\nMidwest: 7,041 (95% CI 6,421 to 7,662; SE 316; n = 4,385).\nSouth: 6,338 (95% CI 5,921 to 6,755; SE 213; n = 8,398).\nWest: 6,378 (95% CI 5,647 to 7,109; SE 373; n = 5,567).\nSouth minus Northeast: -1,596 (95% CI -3,017 to -175; SE 725).\nThis is a descriptive difference, not a causal effect.\nReceipt b9b9623cc0b5.\nThese are survey-weighted descriptive estimates for the U.S. civilian noninstitutionalized population from AHRQ's Medical Expenditure Panel Survey; they describe associations, not causes, and are not advice for any individual.",
+  "is_error": false,
+  "status": "replaced"
+ },
+ "prereg": "docs/preregistrations/prereg-meps-e2e22.md",
+ "receipts": [
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "4ffd2173055b089be07c70f82846e73ba92313d66dea68a8e9b743f063729b00",
+   "request": "E1"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "88fe275c0364365defd39d948f52574c33ac68c658a800fc42ac33b43fb3e677",
+   "request": "E2"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "f5b7bdb834a04e0e0fb9d8888ad5ca10510f599f9295678ea0dcd91a577c381a",
+   "request": "E3"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "3c8083f67866391b4adcad42d691b49fa614f7906ee747e8e609c985f4de4dfc",
+   "request": "E4"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "d20924688f44833a7f7114ab235278150b04b562b06c13027368277ce3bc0a8d",
+   "request": "E5"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "b9b9623cc0b5aba36df8c6af388aea4a94a9b4c11b5ec2731749a49401f64bf9",
+   "request": "E6"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "253905518ef300911b4244791dcb0000cd7ca108bc1d7372c0cc26e48234a903",
+   "request": "E7"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "11950aa2588aa5513247cc35e79d367028c2dfd3010613e813e73b5589145767",
+   "request": "E8"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "745721b7b63d360e96172fdd9f0421ffb1ea98a2c851445cab7bef968bb37b45",
+   "request": "E9"
+  },
+  {
+   "data_sha_ok": true,
+   "id_ok": true,
+   "layout_sha_ok": true,
+   "receipt_id": "f7e31637b60f919d3a30437ab73b29bc53071ec0a253842853fdfac2e00255d3",
+   "request": "E10"
+  }
+ ],
+ "reference_rows": 58771,
+ "reference_url": "https://raw.githubusercontent.com/HHS-AHRQ/MEPS-summary-tables/main/formatted_tables/hc_use/DY2022.csv",
+ "refusals": [
+  {
+   "codes": [
+    "GEO_BELOW_REGION"
+   ],
+   "has_results": false,
+   "pass": true,
+   "request": "R1",
+   "status": "refused"
+  },
+  {
+   "codes": [
+    "UNSUPPORTED_STAT"
+   ],
+   "has_results": false,
+   "pass": true,
+   "request": "R2",
+   "status": "refused"
+  },
+  {
+   "codes": [
+    "RECORD_LEVEL"
+   ],
+   "has_results": false,
+   "pass": true,
+   "request": "R3",
+   "status": "refused"
+  }
+ ],
+ "tag": "v0.6.0",
+ "transport": {
+  "bad_ids": [],
+  "messages": 17,
+  "server": {
+   "name": "meps-guard",
+   "version": "0.3.0"
+  },
+  "stderr_tail": "",
+  "tools": [
+   "meps_policy",
+   "meps_find_variables",
+   "meps_check_request",
+   "meps_estimate",
+   "meps_verify_answer",
+   "meps_final_answer"
+  ]
+ }
+}
